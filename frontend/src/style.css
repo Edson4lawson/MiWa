@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+:root {
+  /* MiWa New Color Palette */
+  --miwa-rivera: #2D9CDB; /* Rivera Blue */
+  --miwa-emerald: #10B981; /* Emerald */
+  --miwa-text-rivera: #2D9CDB; /* Main Text Color */
+  --miwa-text-dark: #0F172A; /* Dark UI (Certains textes) */
+  --miwa-text-muted: #64748B;
+  --miwa-white: #FFFFFF;
+  
+  /* Glassmorphism Effects */
+  --miwa-glass-bg: rgba(255, 255, 255, 0.7);
+  --miwa-glass-border: rgba(255, 255, 255, 0.3);
+  --miwa-glass-shadow: 0 8px 32px rgba(45, 156, 219, 0.15);
+
+  --radius-xl: 32px;
+  --radius-lg: 20px;
+}
+
+/* Base & Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--miwa-text-dark);
+  background-color: var(--miwa-white);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--miwa-rivera), var(--miwa-emerald));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block; /* Required for background-clip on some layouts */
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--miwa-rivera) 0%, var(--miwa-emerald) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-premium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 40px;
+  border-radius: 50px;
+  background: linear-gradient(135deg, var(--miwa-rivera), var(--miwa-emerald));
+  color: white;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 10px 20px rgba(45, 156, 219, 0.2);
+}
+
+.btn-premium:hover {
+  transform: scale(1.05) translateY(-5px);
+  filter: brightness(1.1);
+  box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+}
+
+.glass {
+  background: var(--miwa-glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--miwa-glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--miwa-glass-shadow);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+}

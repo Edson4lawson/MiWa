@@ -1,0 +1,3 @@
+python ai/planner.py 1000 3 "["Culture"]" false true
+python ai/planner.py 1500 2 "["Plage","Festif","Nature","Culture"]" true false
+python ai/planner.py 1500 5 "["Culture"]" true false

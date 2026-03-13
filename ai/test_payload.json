@@ -1,0 +1,9 @@
+{
+    "budget": 1000.0,
+    "duration": 7,
+    "preferences": ["culture", "nature"],
+    "travelers": 2,
+    "premium": false,
+    "intensity": "balanced",
+    "mobility": "fixed"
+}

@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* MiWa Color Palette from Figma Mockup */
+  --miwa-quartz: #FAFAFA;
+  --miwa-quartz-secondary: #F5F5F5;
+  --miwa-rivera: #D98324; /* Or terreux vibrant - Contraste fort avec le vert */
+  --miwa-rivera-light: #EBB071; /* Sable doré */
+  --miwa-rivera-dark: #965B18; /* Terre rouge profonde */
+  --miwa-violet: #9B7EBD;
+  --miwa-violet-light: #C5B3D9;
+  --miwa-violet-subtle: rgba(155, 126, 189, 0.1);
+  --miwa-text-dark: #1A1A1A;
+  --miwa-text-muted: #6B6B6B;
+  
+  /* Glassmorphism Effects */
+  --miwa-glass-bg: rgba(255, 255, 255, 0.7);
+  --miwa-glass-border: rgba(255, 255, 255, 0.3);
+  --miwa-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+
+  /* Legacy compatibility (MiWa fallback) */
+  --primary: 160 15% 46%; /* Map to Rivera #6B9080 approximately */
+  --secondary: 270 30% 62%; /* Map to Violet #9B7EBD approximately */
+  --background: 0 0% 98%; /* Quartz #FAFAFA */
+  --foreground: 0 0% 10%; /* Dark #1A1A1A */
+  
+  --radius-xl: 32px;
+  --radius-lg: 20px;
+}
+
+/* Base & Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--miwa-quartz);
+  color: var(--miwa-text-dark);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  color: var(--miwa-text-dark);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--miwa-rivera) 0%, var(--miwa-violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-premium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 40px;
+  border-radius: 50px;
+  background-color: var(--miwa-rivera);
+  color: white;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: 0 10px 20px rgba(217, 131, 36, 0.2);
+}
+
+.btn-premium:hover {
+  transform: scale(1.05) translateY(-5px);
+  background-color: var(--miwa-rivera-dark);
+  box-shadow: 0 20px 40px rgba(217, 131, 36, 0.3);
+}
+
+.glass {
+  background: var(--miwa-glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--miwa-glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--miwa-glass-shadow);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+}
