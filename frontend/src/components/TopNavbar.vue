@@ -84,7 +84,7 @@ onUnmounted(() => {
 }
 
 .navbar-container {
-  max-width: 1100px;
+  max-width: 1200px; /* Augmenté de 1100px */
   margin: 0 auto;
   padding: 15px 30px;
   display: flex;
@@ -146,18 +146,19 @@ onUnmounted(() => {
 /* Navigation Menu */
 .nav-menu {
   display: flex;
-  gap: 32px;
+  gap: 40px; /* Augmenté de 32px pour plus d'espace entre les liens eux-mêmes */
   align-items: center;
+  margin-left: 60px; /* Espace minimal garanti par rapport au logo */
 }
 
 .nav-link {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--miwa-text-rivera);
+  color: #1A1A1A; /* Noir (MiWa Text Dark) */
   text-decoration: none;
   position: relative;
-  transition: color 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .nav-link::after {
@@ -171,16 +172,20 @@ onUnmounted(() => {
   transition: width 0.3s ease;
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link:focus {
   color: var(--miwa-rivera);
+  outline: none;
 }
 
-.nav-link:hover::after {
+.nav-link:hover::after,
+.nav-link:focus::after {
   width: 100%;
 }
 
 .nav-link.router-link-active {
   color: var(--miwa-rivera);
+  font-weight: 700;
 }
 
 .nav-link.router-link-active::after {

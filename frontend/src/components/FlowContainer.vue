@@ -178,32 +178,36 @@
 
         <!-- Étape 8: Activités -->
         <div v-else-if="currentStep === 7" class="step-section" key="step7">
-          <div class="step-meta">Étape 8 sur 8</div>
+          <div class="step-meta text-emerald-400">Étape 8 sur 8</div>
           <h2>Quelles activités et lieux vous font vibrer ?</h2>
-          <p class="step-hint">Sélectionnez plusieurs envies pour nous guider</p>
-          <div class="cards-grid activities-grid">
-            <div 
-              v-for="act in activities" 
-              :key="act.value"
-              class="option-card activity-item"
-              :class="{ selected: selectedActivities.includes(act.value) }"
-              @click="toggleActivity(act.value)"
-            >
-              <div class="card-glow"></div>
-              <div class="card-content" style="padding: 15px 10px;">
-                <div class="activity-icon" style="font-size: 2rem;">{{ act.icon }}</div>
-                <div class="activity-name" style="font-size: 0.9rem;">{{ act.label }}</div>
-              </div>
-  
-              <!-- Indicateur de sélection -->
-              <div class="selection-check" v-if="selectedActivities.includes(act.value)">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M20 6L9 17L4 12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+          <p class="step-hint">Sélectionnez plusieurs envies pour un itinéraire personnalisé</p>
+          
+          <div class="activities-grid-container">
+            <div class="cards-grid activities-grid">
+              <div 
+                v-for="act in activities" 
+                :key="act.value"
+                class="option-card activity-item"
+                :class="{ selected: selectedActivities.includes(act.value) }"
+                @click="toggleActivity(act.value)"
+              >
+                <div class="card-glow"></div>
+                
+                <div class="activity-visual">
+                  <div class="icon-wrapper">
+                    <span class="activity-icon-emoji">{{ act.icon }}</span>
+                  </div>
+                </div>
+                
+                <div class="activity-info">
+                  <span class="activity-label">{{ act.label }}</span>
+                </div>
+    
               </div>
             </div>
           </div>
         </div>
+
       </transition>
     </div>
 
@@ -235,11 +239,16 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
 const emit = defineEmits(['flow-complete', 'progress-update']);
 
 const currentStep = ref(0);
+
+// Auto scroll to top on step change
+watch(currentStep, () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 const selectedExperience = ref('');
 const selectedDuration = ref('');
 const selectedBudget = ref('');
@@ -277,13 +286,14 @@ const rhythms = [
 ];
 
 const styles = [
-  { value: 'standard', icon: '🏠', label: 'Standard / Local' },
+  { value: 'standard', icon: '🛌', label: 'Standard / Local' },
   { value: 'comfort', icon: '🏨', label: 'Hôtel 3-4★' },
-  { value: 'premium', icon: '💎', label: 'Luxe / Resorts 5★' }
+  { value: 'premium', icon: '💎', label: 'Luxe / Resorts 5★' },
+  { value: 'domicile', icon: '🏠', label: 'Mon Domicile' }
 ];
 
 const mobilities = [
-  { value: 'fixed', icon: '📍', label: 'Point Fixe', desc: 'Je reste dans le même hôtel tout le séjour.' },
+  { value: 'fixed', icon: '🚩', label: 'Point Fixe', desc: 'Je reste dans le même hôtel tout le séjour.' },
   { value: 'nomadic', icon: '🗺️', label: 'Aventure Itinérante', desc: 'Je change d\'hôtel selon les zones visitées.' }
 ];
 
@@ -538,10 +548,18 @@ const completeFlow = () => {
 }
 .budget-options, .duration-options, .experience-options,
 .rhythm-options, .style-options, .transport-options {
+  grid-template-columns: repeat(2, 1fr); /* Toujours 2 colonnes */
+}
+.rhythm-options {
   grid-template-columns: repeat(2, 1fr);
 }
+
+.rhythm-options .experience-card:last-child {
+  grid-column: span 2;
+}
+
 .activities-grid {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 
 /* Styles des cartes interactives */
@@ -618,36 +636,89 @@ const completeFlow = () => {
   transform: scale(1.15) rotate(5deg);
 }
 
-.activity-item {
-  padding: 20px 15px;
+/* Grille Activités Spéciale */
+.activities-grid-container {
+  max-width: 100%;
 }
-.activity-icon {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-.activity-item.selected .activity-icon {
-  transform: scale(1.2);
+.activities-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 15px;
 }
 
-/* Check mark animation */
-.selection-check {
-  position: absolute;
-  top: 14px; right: 14px;
-  width: 24px; height: 24px;
-  background: var(--miwa-emerald);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  z-index: 3;
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+.activity-item {
+  padding: 24px 15px;
+  min-height: 150px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(8px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  transition: all 0.35s var(--ease-premium);
 }
-.selection-check svg {
-  width: 14px; height: 14px;
+
+.activity-visual {
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.icon-wrapper {
+  width: 58px;
+  height: 58px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.activity-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  display: block;
+}
+
+.selection-indicator {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+}
+
+.check-box {
+  background: var(--miwa-emerald);
+  color: white;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+}
+
+/* Selected state improvements */
+.activity-item.selected {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: var(--miwa-emerald);
+}
+.activity-item.selected .icon-wrapper {
+  background: var(--miwa-emerald);
+  color: white;
+  transform: scale(1.1);
 }
 
 @keyframes popIn {
-  0% { transform: scale(0); opacity: 0; }
+  0% { transform: scale(0.5); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+:root {
+  --ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Actions footer */
@@ -750,25 +821,43 @@ const completeFlow = () => {
     border-radius: 20px;
   }
   .flow-header h1 { font-size: 2rem; }
-  .cards-grid.budget-options,
-  .cards-grid.duration-options,
-  .cards-grid.experience-options,
-  .cards-grid.rhythm-options,
-  .cards-grid.style-options,
-  .cards-grid.transport-options {
-    grid-template-columns: 1fr;
-  }
-  .cards-grid.activities-grid {
-    grid-template-columns: repeat(2, 1fr);
+  /* Garder les mêmes colonnes que sur PC - PAS DE CHANGEMENT */
+  .activities-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
   .timeline-wrapper { padding: 10px 10px 30px; }
   .flow-actions { flex-direction: column; gap: 20px; }
+  
+  .option-card {
+    padding: 18px 12px;
+  }
 }
 
 @media (max-width: 480px) {
-  .cards-grid.activities-grid {
-    grid-template-columns: 1fr;
+  .activities-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
-  .btn-magic { width: 100%; }
+  .activity-item {
+    padding: 16px 10px;
+    min-height: 120px;
+  }
+  .icon-wrapper {
+    width: 48px;
+    height: 48px;
+    font-size: 1.8rem;
+  }
+  .activity-label {
+    font-size: 0.8rem;
+  }
+  .budget-amount, .duration-value {
+    font-size: 1.6rem;
+  }
+  .btn-magic { 
+    width: 100%; 
+    padding: 15px 25px;
+    font-size: 1rem;
+  }
 }
+
 </style>

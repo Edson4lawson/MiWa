@@ -70,23 +70,20 @@ php artisan serve
 
 ```
 miwa/
-├── frontend/                # Application Vue.js 3
-│   ├── src/
-│   │   ├── components/      # Composants réutilisables
-│   │   ├── views/           # Pages (Home, Destination, Experience, Apropos)
-│   │   ├── router/          # Vue Router config
-│   │   └── style.css        # Styles globaux MiWa
-│   └── package.json
+├── frontend/                # Application Vue.js 3 (Port 3002)
+│   ├── .env                 # Config API URL
+│   └── src/                 # Composants, Views, Store
 │
-├── backend/                 # API Laravel + IA Python
-│   ├── app/
-│   │   └── Http/Controllers/PlanningController.php
-│   ├── routes/api.php
-│   └── planner.py           # Script IA (à brancher)
+├── ai/                      # Serveur IA FastAPI (Port 8005)
+│   ├── .env                 # Config MySQL
+│   ├── main_db_simple.py    # Serveur API IA
+│   └── research/            # Scripts de test et imports (anciennement racine)
 │
+├── backend/                 # API Laravel (Port 8003)
+├── data/                    # SQL inserts et données JSON de backup
+│
+├── start_all_services.bat   # 🚀 Script de lancement automatique
 ├── ARCHITECTURE.md          # 📘 Guide complet des composants
-├── RECAP.md                 # ✅ Résumé de la refonte
-├── DEBUG.md                 # 🐛 Guide de débogage
 └── BACKEND_INTEGRATION.md   # 🤖 Guide d'intégration IA
 ```
 
@@ -319,3 +316,29 @@ MIT License - voir [LICENSE](./LICENSE)
 **🎉 MiWa - Transformez votre vision du Bénin 🌍**
 
 Made with ❤️ by the MiWa Team
+
+
+## 🛠️ Lancement des Services
+
+### 🚀 Lancement Automatique (Recommandé)
+Un script de démarrage robuste est disponible à la racine du projet :
+1. Double-cliquez sur `start_all_services.bat`.
+2. Le script nettoiera les ports, installera les dépendances et lancera les 3 services dans des fenêtres séparées.
+
+### ⌨️ Lancement Manuel
+
+#### 1. Serveur IA (FastAPI)
+- **Port** : 8005
+- **Commandes** : `cd ai && python main_db_simple.py`
+
+#### 2. Frontend (Vue 3 / Vite)
+- **Port** : 3002
+- **Commandes** : `cd frontend && npm run dev -- --port 3002`
+
+#### 3. Backend (Laravel)
+- **Port** : 8003
+- **Commandes** : `cd backend && php artisan serve --port=8003`
+
+---
+****
+**🎉 MiWa - Transformez votre vision du Bénin 🌍**

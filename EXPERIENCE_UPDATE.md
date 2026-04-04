@@ -10,7 +10,7 @@ La section "Expérience" a été entièrement revue pour correspondre à votre v
 Chaque option est désormais un composant intelligent (`FlowOption.vue`) qui réagit au survol de la souris avec un effet de **perspective 3D**, rendant l'expérience tactile et moderne.
 
 ### 🖼️ Visuel & Iconographie
-Chaque réponse est illustrée par une icône spécifique (Lucide) et une description claire, évitant les longs textes.
+Chaque réponse est illustrée par une icône spécifique (Lucide) et une description claire, évitant les longs textes. 
 
 ### ⚡ Navigation Rapide
 - **Sélection unique** (Profil, Durée, Budget...) : Passe automatiquement à la question suivante après 400ms.

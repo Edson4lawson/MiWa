@@ -13,7 +13,7 @@
         <div class="empty-icon">🗺️</div>
         <h1>Aucun itinéraire généré</h1>
         <p>Configurez votre voyage pour qu'on crée votre expérience sur mesure.</p>
-        <button class="btn-primary" @click="router.push('/create-trip')">
+        <button class="btn-primary" @click="router.push('/personalize-trip')">
           🤖 Créer mon itinéraire IA
         </button>
       </div>
@@ -62,7 +62,7 @@
             <span class="kpi-icon">💰</span>
             <div>
               <p class="kpi-label">Coût estimé</p>
-              <p class="kpi-value">{{ Math.round(tripStore.summary.estimated_real_cost).toLocaleString() }} €</p>
+              <p class="kpi-value">{{ Math.round(tripStore.summary.estimated_real_cost || tripStore.summary.estimated_cost || 0).toLocaleString() }} €</p>
             </div>
           </div>
           <div class="kpi-card">
@@ -102,6 +102,7 @@
               </div>
 
               <div v-if="expandedDays.includes(day.day)" class="day-slots">
+                <!-- Activités -->
                 <div
                   v-for="(activity, i) in day.activities"
                   :key="i"
@@ -124,10 +125,27 @@
                   </div>
                 </div>
 
-                <div v-if="!day.activities || day.activities.length === 0" class="slot-empty">
+                <!-- Hébergement du soir (Logique Nomade) -->
+                <div v-if="day.accommodation" class="slot-item slot-accommodation">
+                  <div class="slot-time-badge">20:00</div>
+                  <div class="slot-content">
+                    <div class="slot-header">
+                      <h4>🏨 {{ day.accommodation.name }}</h4>
+                      <span class="slot-city">📍 {{ day.accommodation.city }}</span>
+                    </div>
+                    <p class="slot-desc">Logement pour la nuit.</p>
+                    <div class="slot-meta">
+                      <span>🌙 Repos</span>
+                      <span class="text-emerald-400 font-semibold">Inclus dans le forfait</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-if="(!day.activities || day.activities.length === 0) && !day.accommodation" class="slot-empty">
                   <p>Aucune activité disponible pour ce jour selon vos préférences.</p>
                 </div>
               </div>
+
             </div>
           </div>
 
@@ -136,11 +154,39 @@
 
             <!-- Hébergement de base -->
             <div class="sidebar-card">
-              <h3>🏨 Hébergement principal</h3>
-              <div class="accommodation-info">
+              <h3>🏠 Hébergement</h3>
+              <div v-if="tripStore.tripParams.accommodation === 'domicile' && !tripStore.tripParams.homeLocation" class="domicile-setup">
+                <p class="setup-hint">Où se trouve votre domicile au Bénin ?</p>
+                <div class="setup-input-group">
+                  <input 
+                    type="text" 
+                    v-model="homeLocationInput" 
+                    placeholder="Ex: Fidjrossè, Cotonou" 
+                    class="setup-input"
+                    @keyup.enter="updateHomeLocation"
+                  />
+                  <button 
+                    @click="updateHomeLocation" 
+                    class="btn-setup"
+                    :disabled="tripStore.isLoading"
+                  >
+                    {{ tripStore.isLoading ? '...' : '✓' }}
+                  </button>
+                </div>
+                <p class="setup-desc">L'IA optimisera vos trajets depuis ce lieu.</p>
+              </div>
+              <div v-else class="accommodation-info">
                 <p class="acc-name">{{ getAccName(tripStore.summary.accommodation) }}</p>
-                <p class="acc-location">📍 {{ tripStore.summary.base_zone }}</p>
+                <p v-if="tripStore.tripParams.accommodation === 'domicile'" class="acc-location">📍 {{ tripStore.tripParams.homeLocation }}</p>
+                <p v-else class="acc-location">📍 {{ tripStore.summary.base_zone }}</p>
                 <p class="acc-comfort">{{ getAccComfort(tripStore.summary.accommodation) }}</p>
+                <button 
+                  v-if="tripStore.tripParams.accommodation === 'domicile'" 
+                  @click="resetHomeLocation" 
+                  class="btn-edit-home"
+                >
+                  Modifier l'adresse
+                </button>
               </div>
             </div>
 
@@ -163,7 +209,7 @@
               </div>
               <div class="budget-total">
                 <span>Total estimé</span>
-                <strong>{{ Math.round(tripStore.summary.estimated_real_cost).toLocaleString() }} €</strong>
+                <strong>{{ Math.round(tripStore.summary.estimated_real_cost || tripStore.summary.estimated_cost || 0).toLocaleString() }} €</strong>
               </div>
             </div>
 
@@ -174,9 +220,14 @@
               <button class="btn-primary full" @click="router.push('/checkout')">
                 Réserver mon voyage 🎉
               </button>
-              <button class="btn-link" @click="router.push('/create-trip')">
-                Modifier les paramètres
-              </button>
+              <div class="sidebar-actions">
+                <button class="btn-link" @click="router.push('/personalize-trip')">
+                  Modifier les paramètres
+                </button>
+                <button class="btn-link text-danger" @click="handleReset">
+                  Recommencer de zéro
+                </button>
+              </div>
             </div>
           </aside>
         </div>
@@ -210,29 +261,58 @@ const formatTime = (minutes) => {
   return h > 0 ? `${h}h${m > 0 ? m + 'min' : ''}` : `${m}min`;
 };
 
+const homeLocationInput = ref('');
+
+const updateHomeLocation = async () => {
+  if (!homeLocationInput.value.trim()) return;
+  try {
+    await tripStore.updateWithHomeLocation(homeLocationInput.value);
+  } catch (error) {
+    alert("Impossible de mettre à jour : " + error.message);
+  }
+};
+
+const resetHomeLocation = () => {
+  homeLocationInput.value = tripStore.tripParams.homeLocation;
+  tripStore.tripParams.homeLocation = '';
+};
+
 const getAccName = (acc) => {
-  if (!acc) return 'Non défini';
+  if (tripStore.tripParams.accommodation === 'domicile') {
+    return 'Votre Domicile Personnel';
+  }
+  if (!acc) return 'Hôtel à Cotonou';
   return acc.name || `Hôtel à ${tripStore.summary?.base_zone}`;
 };
+
 const getAccComfort = (acc) => {
-  if (!acc) return '';
+  if (tripStore.tripParams.accommodation === 'domicile') {
+    return '🏠 Sans frais d\'hébergement';
+  }
+  if (!acc) return '⭐ Confort';
   const level = acc.metadata?.comfort_level || acc.comfort_level || 'standard';
   const map = { luxury: '⭐ Luxe', standard: '🏠 Standard', budget: '💰 Économique' };
   return map[level] || level;
 };
 
 const budgetItems = computed(() => {
-  const bd = tripStore.budgetBreakdown;
-  if (!bd) return [];
-  const total = Object.values(bd).reduce((a, b) => a + Number(b), 0);
+  const bd = tripStore.budgetBreakdown || {};
+  const total = Object.values(bd).reduce((a, b) => a + Number(b || 0), 0) || 1;
   return [
-    { label: 'Hébergement',  icon: '🏨', value: bd.accommodation,   color: 'var(--miwa-rivera)', percent: (bd.accommodation / total * 100).toFixed(0) },
-    { label: 'Transport',    icon: '✈️', value: bd.transport,        color: 'var(--miwa-emerald)', percent: (bd.transport / total * 100).toFixed(0) },
-    { label: 'Restauration', icon: '🍽️', value: bd.food,             color: '#312E81', percent: (bd.food / total * 100).toFixed(0) },
-    { label: 'Activités',    icon: '🎭', value: bd.activities,       color: '#10B981', percent: (bd.activities / total * 100).toFixed(0) },
-    { label: 'Réserve',      icon: '🛡️', value: bd.safety_margin,    color: '#64748B', percent: (bd.safety_margin / total * 100).toFixed(0) },
+    { label: 'Hébergement',  icon: '🏨', value: bd.accommodation || 0,   color: 'var(--miwa-rivera)', percent: ((bd.accommodation || 0) / total * 100).toFixed(0) },
+    { label: 'Transport',    icon: '✈️', value: bd.transport || 0,        color: 'var(--miwa-emerald)', percent: ((bd.transport || 0) / total * 100).toFixed(0) },
+    { label: 'Restauration', icon: '🍽️', value: bd.food || 0,             color: '#312E81', percent: ((bd.food || 0) / total * 100).toFixed(0) },
+    { label: 'Activités',    icon: '🎭', value: bd.activities || 0,       color: '#10B981', percent: ((bd.activities || 0) / total * 100).toFixed(0) },
+    { label: 'Réserve',      icon: '🛡️', value: bd.safety_margin || 0,    color: '#64748B', percent: ((bd.safety_margin || 0) / total * 100).toFixed(0) },
   ];
 });
+
+const handleReset = () => {
+  if (confirm("Voulez-vous vraiment supprimer cet itinéraire et recommencer ?")) {
+    tripStore.clearPlan();
+    router.push('/experience');
+  }
+};
 
 const regenerate = async () => {
   try {
@@ -363,10 +443,9 @@ onMounted(() => {
 
 /* ---- Body Layout ---- */
 .plan-body {
-  display: grid;
-  grid-template-columns: 1fr 320px;
+  display: flex;
+  flex-direction: column;
   gap: 28px;
-  align-items: start;
 }
 
 /* ---- Itinéraire ---- */
@@ -415,7 +494,12 @@ onMounted(() => {
   border-radius: 12px;
   border-left: 3px solid transparent;
 }
-.slot-item.slot-matin    { border-left-color: #f59e0b; }
+.slot-item.slot-accommodation { 
+  border-left-color: var(--miwa-emerald); 
+  background: rgba(16, 185, 129, 0.08); 
+  border-radius: 12px;
+}
+.slot-matin    { border-left-color: #f59e0b; }
 .slot-item.slot-midi     { border-left-color: #10b981; }
 .slot-item.slot-aprsmidi { border-left-color: #6366f1; }
 .slot-item.slot-apremail { border-left-color: #6366f1; }
@@ -443,7 +527,22 @@ onMounted(() => {
 .slot-empty { text-align: center; color: rgba(255,255,255,0.4); font-size: 0.9rem; padding: 12px; }
 
 /* ---- Sidebar ---- */
-.plan-sidebar { display: flex; flex-direction: column; gap: 18px; }
+.plan-sidebar { 
+  display: contents; 
+}
+.sidebar-card {
+  width: 100%;
+}
+.sidebar-card:nth-of-type(1),
+.sidebar-card:nth-of-type(2) {
+  order: 1;
+}
+.itinerary-section {
+  order: 2;
+}
+.cta-card {
+  order: 3;
+}
 .sidebar-card {
   background: rgba(255,255,255,0.07);
   backdrop-filter: blur(12px);
@@ -474,6 +573,64 @@ onMounted(() => {
 
 .cta-card { text-align: center; }
 .cta-card p { font-size: 0.82rem; color: rgba(255,255,255,0.6); margin-bottom: 16px; line-height: 1.5; }
+
+/* Domicile Setup */
+.domicile-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.setup-hint {
+  font-size: 0.85rem;
+  color: #fff;
+  font-weight: 600;
+}
+.setup-input-group {
+  display: flex;
+  gap: 8px;
+}
+.setup-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: white;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.setup-input:focus {
+  border-color: var(--miwa-rivera);
+}
+.btn-setup {
+  background: var(--miwa-rivera);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  width: 42px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+.btn-setup:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+.setup-desc {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-style: italic;
+}
+.btn-edit-home {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: var(--miwa-rivera);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* ---- Buttons ---- */
 .btn-primary {
@@ -515,10 +672,20 @@ onMounted(() => {
   width: 100%;
 }
 .btn-link:hover { color: rgba(255,255,255,0.9); }
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 5px;
+}
+.text-danger {
+  color: #ef4444 !important;
+}
+.text-danger:hover {
+  color: #fca5a5 !important;
+}
 
 @media (max-width: 900px) {
-  .plan-body { grid-template-columns: 1fr; }
-  .plan-sidebar { order: -1; }
   .kpi-row { gap: 10px; }
   .kpi-card { 
     min-width: calc(33.333% - 10px); 

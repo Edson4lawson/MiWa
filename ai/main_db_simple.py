@@ -1,9 +1,27 @@
+# -*- coding: utf-8 -*-
 from fastapi import FastAPI, Body
 from fastapi.middleware.cors import CORSMiddleware
+import os
+import sys
 import pymysql
 import json
 import random
 from typing import List, Dict
+from dotenv import load_dotenv
+
+# Forcer l'encodage UTF-8 pour Windows
+if sys.platform == 'win32':
+    import locale
+    try:
+        locale.setlocale(locale.LC_ALL, 'fr_FR.UTF-8')
+    except:
+        try:
+            locale.setlocale(locale.LC_ALL, 'French_France.1252')
+        except:
+            pass
+
+# Charger les variables d'environnement
+load_dotenv()
 
 app = FastAPI()
 
@@ -15,13 +33,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Database configuration
+# Database configuration from .env
 db_config = {
-    "host": "127.0.0.1",
-    "user": "root",
-    "password": "",
-    "database": "MIWa",
-    "port": 3306
+    "host": os.getenv("DB_HOST", "127.0.0.1"),
+    "user": os.getenv("DB_USER", "root"),
+    "password": os.getenv("DB_PASSWORD", ""),
+    "database": os.getenv("DB_NAME", "MIWa"),
+    "port": int(os.getenv("DB_PORT", 3306))
 }
 
 class MiWaDBPlanner:
@@ -128,8 +146,8 @@ class MiWaDBPlanner:
         # Calculer le nombre total d'activités nécessaires
         total_activities_needed = duration * slots_per_day
         
-        # Si nous n'avons pas assez de lieux, permettre la réutilisation
-        allow_reuse = len(available_places) < total_activities_needed
+        # Forcer la non-répétition des lieux
+        allow_reuse = False
         
         for day_num in range(1, duration + 1):
             activities = []
@@ -157,9 +175,12 @@ class MiWaDBPlanner:
                     
                     # Bonus pour les lieux moins utilisés
                     usage_count = list(used_place_ids).count(place['id'])
-                    diversity_bonus = (3 - usage_count) * 10  # Plus de bonus pour les lieux peu utilisés
+                    diversity_bonus = (3 - usage_count) * 10
                     
-                    final_score = (proximity_score * 0.4) + (popularity * 10 * 0.4) - distance_penalty + diversity_bonus
+                    # NOUVEAU: Facteur aléatoire pour éviter la répétition
+                    random_factor = random.uniform(0, 15) if not surprise_me else random.uniform(0, 50)
+                    
+                    final_score = (proximity_score * 0.4) + (popularity * 10 * 0.4) - distance_penalty + diversity_bonus + random_factor
                     
                     if final_score > best_score:
                         best_score = final_score
@@ -209,7 +230,7 @@ class MiWaDBPlanner:
                 "premium": premium,
                 "intensity": intensity,
                 "mobility": mobility,
-                "base_zone": random.choice([p['city'] for p in self.places[:5]]),
+                "base_zone": days[0]["activities"][0]["location"] if days and days[0]["activities"] else "Cotonou",
                 "total_activities": sum(len(day["activities"]) for day in days),
                 "estimated_time": sum(day["estimated_time"] for day in days),
                 "places_used": len(used_place_ids),
@@ -218,12 +239,15 @@ class MiWaDBPlanner:
             },
             "days": days,
             "budget_breakdown": {
-                "activities": total_cost * 0.6,
+                "activities": total_cost * 0.4,
                 "accommodation": total_cost * 0.3,
-                "transport": total_cost * 0.1
+                "transport": total_cost * 0.1,
+                "food": total_cost * 0.15,
+                "safety_margin": total_cost * 0.05
             },
             "success": True
         }
+        result["summary"]["estimated_real_cost"] = total_cost
         
         return result
 
@@ -275,4 +299,6 @@ async def get_places():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8005)
+    host = os.getenv("API_HOST", "0.0.0.0")
+    port = int(os.getenv("API_PORT", 8005))
+    uvicorn.run(app, host=host, port=port)

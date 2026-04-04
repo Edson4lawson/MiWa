@@ -1,38 +1,38 @@
 import { defineStore } from 'pinia';
+import AuthService from '../services/authService.js';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
-    user: JSON.parse(localStorage.getItem('miwa_user')) || null,
+    user: AuthService.getCurrentUser() || null,
+    token: AuthService.getToken() || null,
     isLoading: false,
     error: null,
   }),
 
   getters: {
-    isAuthenticated: (state) => !!state.user,
+    isAuthenticated: (state) => !!state.user && !!state.token,
     currentUser: (state) => state.user,
+    userDisplayName: (state) => state.user?.name || state.user?.email?.split('@')[0] || 'Utilisateur',
   },
 
   actions: {
-    // Méthode simulée pour Firebase Auth en attendant les clés
     async login(email, password) {
       this.isLoading = true;
       this.error = null;
+      
       try {
-        // Simuler un appel réseau vers Firebase
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        const result = await AuthService.login(email, password);
         
-        // Mock User
-        const mockUser = {
-          uid: 'firebase_mock_id_123',
-          email: email,
-          displayName: email.split('@')[0],
-        };
-        
-        this.user = mockUser;
-        localStorage.setItem('miwa_user', JSON.stringify(mockUser));
-        return mockUser;
+        if (result.success) {
+          this.user = result.user;
+          this.token = result.token;
+          return result.user;
+        } else {
+          this.error = result.error || 'Identifiants invalides';
+          throw new Error(this.error);
+        }
       } catch (err) {
-        this.error = "Identifiants invalides ou erreur de connexion.";
+        this.error = err.message || 'Erreur de connexion';
         throw err;
       } finally {
         this.isLoading = false;
@@ -42,21 +42,25 @@ export const useAuthStore = defineStore('auth', {
     async register(name, email, password) {
       this.isLoading = true;
       this.error = null;
+      
       try {
-        // Simuler un appel réseau vers Firebase/Supabase
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        const result = await AuthService.register({
+          name,
+          email,
+          password,
+          password_confirmation: password
+        });
         
-        const mockUser = {
-          uid: 'firebase_mock_id_456',
-          email: email,
-          displayName: name,
-        };
-        
-        this.user = mockUser;
-        localStorage.setItem('miwa_user', JSON.stringify(mockUser));
-        return mockUser;
+        if (result.success) {
+          this.user = result.user;
+          this.token = result.token;
+          return result.user;
+        } else {
+          this.error = result.error || 'Erreur lors de la création du compte';
+          throw new Error(this.error);
+        }
       } catch (err) {
-        this.error = "Erreur lors de la création du compte.";
+        this.error = err.message || 'Erreur d\'inscription';
         throw err;
       } finally {
         this.isLoading = false;
@@ -66,18 +70,48 @@ export const useAuthStore = defineStore('auth', {
     async loginWithGoogle() {
       this.isLoading = true;
       this.error = null;
+      
       try {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        const mockUser = {
-          uid: 'google_mock_id_789',
+        // Pour le moment, on utilise une version mockée en attendant l'implémentation OAuth
+        const mockResult = await AuthService.register({
+          name: 'Voyageur MiWa',
           email: 'voyageur@gmail.com',
-          displayName: 'Voyageur MiWa',
-        };
-        this.user = mockUser;
-        localStorage.setItem('miwa_user', JSON.stringify(mockUser));
-        return mockUser;
+          password: 'google_oauth_temp',
+          password_confirmation: 'google_oauth_temp'
+        });
+        
+        if (mockResult.success) {
+          this.user = mockResult.user;
+          this.token = mockResult.token;
+          return mockResult.user;
+        } else {
+          this.error = mockResult.error || 'Erreur Google Auth';
+          throw new Error(this.error);
+        }
       } catch (err) {
-        this.error = "Erreur Google Auth.";
+        this.error = err.message || 'Erreur Google Auth';
+        throw err;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
+    async updateProfile(userData) {
+      this.isLoading = true;
+      this.error = null;
+      
+      try {
+        const result = await AuthService.updateProfile(userData);
+        
+        if (result.success) {
+          this.user = result.user;
+          return result.user;
+        } else {
+          this.error = result.error || 'Erreur de mise à jour';
+          throw new Error(this.error);
+        }
+      } catch (err) {
+        this.error = err.message || 'Erreur de mise à jour du profil';
         throw err;
       } finally {
         this.isLoading = false;
@@ -85,9 +119,37 @@ export const useAuthStore = defineStore('auth', {
     },
 
     logout() {
+      try {
+        AuthService.logout();
+      } catch (err) {
+        console.log('Erreur logout backend:', err);
+      }
+      
       this.user = null;
+      this.token = null;
       this.error = null;
-      localStorage.removeItem('miwa_user');
+    },
+
+    // Vérifier si le token est encore valide
+    async checkAuth() {
+      if (!this.token) {
+        return false;
+      }
+      
+      try {
+        // On pourrait implémenter une vérification de token ici
+        // Pour l'instant, on considère que le token est valide s'il existe
+        return this.isAuthenticated;
+      } catch (err) {
+        this.logout();
+        return false;
+      }
+    },
+
+    // Initialiser le store au chargement de l'app
+    init() {
+      this.user = AuthService.getCurrentUser();
+      this.token = AuthService.getToken();
     }
   }
 });

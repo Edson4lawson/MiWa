@@ -1,91 +1,86 @@
 @echo off
+setlocal enabledelayedexpansion
+
+:: Debug: Afficher le démarrage
 echo ========================================
-echo   M I W A  -  D E M A R R A G E  A U T O M A T I Q U E
+echo   DEBUG : Demarrage du script MiWa...
 echo ========================================
+pause
+
+:: Configuration des ports
+set AI_PORT=8005
+set FRONT_PORT=3002
+set BACK_PORT=8003
+
+echo [1/4] NETTOYAGE DES PROCESSUS EXISTANTS...
 echo.
 
-:: Vérifier si Python est installé
-python --version >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [ERREUR] Python n'est pas installé ou pas dans le PATH
+:: Tuer les processus sur les ports specifiques
+for %%p in (%AI_PORT% %FRONT_PORT% %BACK_PORT%) do (
+    echo [+] Verfication du port %%p...
+    for /f "tokens=5" %%a in ('netstat -aon ^| findstr :%%p ^| findstr LISTENING') do (
+        if not "%%a"=="" (
+            echo [+] Libération du port %%p (PID: %%a)...
+            taskkill /F /PID %%a >nul 2>&1
+        )
+    )
+)
+
+echo.
+echo [2/4] DEMARRAGE DU SERVEUR IA (FastAPI)...
+echo.
+
+cd /d "%~dp0ai"
+if errorlevel 1 (
+    echo [ERREUR] Impossible de trouver le dossier 'ai'
     pause
     exit /b 1
 )
 
-:: Vérifier si Node.js est installé
-node --version >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [ERREUR] Node.js n'est pas installé ou pas dans le PATH
+:: Installation/Verification des dependances Python
+echo [INFO] Verification des dependances Python...
+pip install -r requirements.txt >nul 2>&1
+
+start "MiWa AI Server" cmd /k "cd /d %~dp0ai && echo [AI] Lancement sur le port %AI_PORT%... && python main_db_simple.py"
+
+:: Attente du demarrage de l'IA
+echo [INFO] Attente du demarrage (5s)...
+timeout /t 5 >nul
+
+echo.
+echo [3/4] DEMARRAGE DU FRONTEND (Vite)...
+echo.
+
+cd /d "%~dp0frontend"
+if errorlevel 1 (
+    echo [ERREUR] Impossible de trouver le dossier 'frontend'
     pause
     exit /b 1
 )
 
-echo [INFO] Verification des services en cours...
+start "MiWa Frontend" cmd /k "cd /d %~dp0frontend && echo [FRONTEND] Lancement sur le port %FRONT_PORT%... && npm run dev -- --port %FRONT_PORT%"
 
-:: Tuer les processus existants pour éviter les conflits
-echo [1/4] Nettoyage des processus existants...
-taskkill /F /IM python.exe >nul 2>&1
-taskkill /F /IM node.exe >nul 2>&1
-timeout /t 2 >nul
+echo.
+echo [4/4] DEMARRAGE DU BACKEND LARAVEL...
+echo.
 
-:: Démarrer le serveur IA
-echo [2/4] Demarrage du serveur IA (port 8005)...
-start "MiWa AI Server" cmd /k "cd /d %~dp0ai && echo [AI] Demarrage du serveur... && python main_db_simple.py"
-
-:: Attendre que l'IA soit prête
-echo [INFO] Attente du demarrage de l'IA (10 secondes)...
-timeout /t 10 >nul
-
-:: Vérifier que l'IA répond
-echo [INFO] Verification de l'IA...
-curl -s http://localhost:8005/ >nul 2>&1
-if %errorlevel% equ 0 (
-    echo [OK] Serveur IA actif sur http://localhost:8005
-) else (
-    echo [ERREUR] Le serveur IA ne repond pas
-    pause
-    exit /b 1
-)
-
-:: Démarrer le frontend
-echo [3/4] Demarrage du frontend (port 3002)...
-start "MiWa Frontend" cmd /k "cd /d %~dp0frontend && echo [FRONTEND] Installation des dependances... && npm install && echo [FRONTEND] Demarrage du serveur de developpement... && npm run dev"
-
-:: Attendre que le frontend soit prêt
-echo [INFO] Attente du demarrage du frontend (15 secondes)...
-timeout /t 15 >nul
-
-:: Vérifier que le frontend répond
-echo [INFO] Verification du frontend...
-curl -s http://localhost:3002/ >nul 2>&1
-if %errorlevel% equ 0 (
-    echo [OK] Frontend actif sur http://localhost:3002
-) else (
-    echo [ATTENTION] Le frontend pourrait encore demarrer...
-)
-
-:: Démarrer le backend (optionnel)
-echo [4/4] Demarrage du backend Laravel (port 8003)...
 if exist "%~dp0backend" (
-    start "MiWa Backend" cmd /k "cd /d %~dp0backend && echo [BACKEND] Demarrage de Laravel... && php artisan serve --port=8003"
+    cd /d "%~dp0backend"
+    start "MiWa Backend" cmd /k "cd /d %~dp0backend && echo [BACKEND] Lancement de Laravel sur le port %BACK_PORT%... && php artisan serve --port=%BACK_PORT%"
+    echo [OK] Commande envoyée pour Laravel.
 ) else (
-    echo [INFO] Backend Laravel non trouve, passage...
+    echo [INFO] Dossier backend non trouve, passage de cette etape.
 )
 
 echo.
 echo ========================================
-echo   M I W A  -  S E R V I C E S  A C T I F S
+echo   SERVICES LANCES AVEC SUCCES !
 echo ========================================
 echo.
-echo [✓] Serveur IA:      http://localhost:8005
-echo [✓] Frontend:       http://localhost:3002
-echo [✓] Backend Laravel: http://localhost:8003 (si disponible)
+echo  - Frontend: http://localhost:%FRONT_PORT%
+echo  - API IA:   http://localhost:%AI_PORT%
+echo  - Backend:  http://localhost:%BACK_PORT%
 echo.
-echo [INFO] Application MiWa prete !
-echo [INFO] Ne fermez pas cette fenetre (les services tournent en arriere-plan)
-echo.
-echo [UTILISATION]
-echo - Allez sur: http://localhost:3002
-echo - Testez l'IA: http://localhost:8005/places
-echo.
+echo [INFO] Ne fermez pas les nouvelles fenetres de terminal.
+echo [INFO] Fin du script.
 pause

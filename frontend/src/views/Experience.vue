@@ -77,7 +77,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { CheckCircle, Loader2 } from 'lucide-vue-next';
 import FlowContainer from '../components/FlowContainer.vue';
@@ -95,6 +95,11 @@ const currentPhase = ref('flow'); // 'flow', 'auth', 'generating'
 const progressPercent = ref(0);
 const currentGeneratingStep = ref(0);
 let pendingFlowData = null; // Stocke temporairement les réponses avant génération
+
+// Auto scroll on phase change
+watch(currentPhase, () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 const generatingSteps = [
   'Analyse de vos préférences',
@@ -155,6 +160,7 @@ const generateTrip = async (flowData) => {
       preferences: flowData.activites || [],
       travelers: travelersMap[flowData.profil] || 2,
       premium: flowData.style === 'premium' || flowData.style === 'luxury',
+      accommodation: flowData.style || 'standard',
       intensity: flowData.rhythm || 'balanced',
       mobility: flowData.mobility || 'fixed',
     });
@@ -192,6 +198,13 @@ const startGeneration = async () => {
 };
 
 onMounted(() => {
+  // Si un plan existe déjà dans le store (restauré depuis localStorage), 
+  // on redirige directement vers le planning pour éviter de repasser par le flow.
+  if (tripStore.hasPlan) {
+    router.push('/planning');
+    return;
+  }
+  
   AOS.init({
     duration: 1000,
     once: false
