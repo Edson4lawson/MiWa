@@ -94,7 +94,7 @@
 
            <button @click="startFlow" class="btn-premium">
 
-            <span>Imaginer mon séjour</span>
+            <span></span>
 
             <ArrowRight :size="20" class="icon-right" />
 

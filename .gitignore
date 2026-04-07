@@ -132,3 +132,16 @@ ai/.python-version
 
 # Cache
 .cache/
+
+# Large binary/media files (cause HTTP 408 timeout on git push)
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.mkv
+frontend/src/assets/*.mp4
+frontend/src/assets/*.mov
+
+# Copie de sauvegarde locale (inutile dans le repo)
+MiWa - Copie/
