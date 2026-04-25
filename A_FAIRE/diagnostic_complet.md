@@ -48,11 +48,15 @@ Dans le cycle de développement récent (restauration de la DB et réglages dive
    - Relier définitivement le frontend, le backend (Laravel) et l'IA (Python) avec les routes de génération : `/api/generate-trip`.
    - Créer et tester les routes CRUD restantes telles que `/api/save-trip` (sauvegarder l'itinéraire).
 
-2. **Système de Connexion et Profil (Authentification)**
+2. **Système de Connexion et Profil (Authentification & Social OAuth)**
    - Il faut une notion d'utilisateur connecté (se connecter/s'inscrire) afin de rattacher une sauvegarde de voyage à une personne (`User ID` en base de données).
+   - **NOUVEAU** : Câbler une connexion sociale OAuth (Google/Facebook) pour fluidifier drastiquement l'enregistrement des utilisateurs.
 
 3. **Génération Moteur PDF**
    - Implémenter la création du document imprimable (route `/api/export-pdf`) via l'extension Laravel DOMPDF (ou une solution équivalente) pour que les clients aient leur carnet de voyage en document physique ou consultable hors ligne.
 
 4. **Amélioration Tactique de l'IA** 
    - Finir l'affinage géographique : veiller à ce que l'IA ne répète pas les lieux d'un jour à l'autre, et calcule la proximité entre les activités et l'hébergement afin de minimiser le temps de trajet en journée.
+
+5. **Dashboard Administrateur Premium**
+   - Mettre en place un espace protégé (RBAC/Middleware) avec un design UX ultra-premium pour gérer les lieux, utilisateurs, et monitorer les KPIs.

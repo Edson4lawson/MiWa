@@ -126,7 +126,7 @@ class MiWaDBPlanner:
         # Formule Haversine simplifiée
         return ((lat2 - lat1) ** 2 + (lng2 - lng1) ** 2) ** 0.5 * 111
     
-    def generate_plan(self, budget: float, duration: int, preferences: List[str], travelers: int = 1, premium: bool = False, intensity: str = "balanced", mobility: str = "fixed", surprise_me: bool = False):
+    def generate_plan(self, budget: float, duration: int, preferences: List[str], travelers: int = 1, premium: bool = False, intensity: str = "balanced", mobility: str = "fixed", surprise_me: bool = False, destination: str = "Cotonou", accommodation: str = "hotel", homeLocation: str = ""):
         """Générer un itinéraire basé sur les vrais lieux de la base de données"""
         
         # Récupérer les lieux selon les préférences
@@ -138,7 +138,40 @@ class MiWaDBPlanner:
         
         days = []
         used_place_ids = set()
-        current_pos = {"lat": 6.5, "lng": 2.5}  # Centre du Bénin
+        
+        # Obtenir la position de départ basée sur la destination ou le domicile
+        base_zone_name = destination
+        
+        # Dictionnaire basique de coordonnées des villes du Bénin
+        city_coords = {
+            "cotonou": {"lat": 6.36536, "lng": 2.41833},
+            "fidjrossè": {"lat": 6.35336, "lng": 2.37833},
+            "calavi": {"lat": 6.44465, "lng": 2.35532},
+            "abomey-calavi": {"lat": 6.44465, "lng": 2.35532},
+            "ouidah": {"lat": 6.36882, "lng": 2.08332},
+            "porto-novo": {"lat": 6.4975, "lng": 2.62361},
+            "abomey": {"lat": 7.18286, "lng": 1.99119},
+            "parakou": {"lat": 9.33716, "lng": 2.63031},
+            "bohaicon": {"lat": 7.17066, "lng": 2.06208},
+            "natitingou": {"lat": 10.30416, "lng": 1.37962},
+        }
+        
+        # Déterminer la position centrale
+        current_pos = {"lat": 6.5, "lng": 2.5}  # Défaut : Centre du Sud-Bénin
+        
+        # Essayer de trouver la localisation à partir du domicile si spécifié
+        if accommodation == "domicile" and homeLocation:
+            for city, coords in city_coords.items():
+                if city.lower() in homeLocation.lower():
+                    current_pos = coords
+                    base_zone_name = homeLocation
+                    break
+        else:
+            # Sinon, utiliser la destination sélectionnée
+            for city, coords in city_coords.items():
+                if city.lower() in destination.lower():
+                    current_pos = coords
+                    break
         
         # Slots par jour selon l'intensité
         slots_per_day = {"calm": 2, "balanced": 3, "high": 4}.get(intensity, 3)
@@ -230,7 +263,7 @@ class MiWaDBPlanner:
                 "premium": premium,
                 "intensity": intensity,
                 "mobility": mobility,
-                "base_zone": days[0]["activities"][0]["location"] if days and days[0]["activities"] else "Cotonou",
+                "base_zone": base_zone_name,
                 "total_activities": sum(len(day["activities"]) for day in days),
                 "estimated_time": sum(day["estimated_time"] for day in days),
                 "places_used": len(used_place_ids),
@@ -263,7 +296,10 @@ async def get_plan(
     premium: bool = Body(False),
     intensity: str = Body("balanced"),
     mobility: str = Body("fixed"),
-    surprise_me: bool = Body(False)
+    surprise_me: bool = Body(False),
+    destination: str = Body("Cotonou"),
+    accommodation: str = Body("hotel"),
+    homeLocation: str = Body("")
 ):
     try:
         result = planner.generate_plan(
@@ -274,7 +310,10 @@ async def get_plan(
             premium=premium,
             intensity=intensity,
             mobility=mobility,
-            surprise_me=surprise_me
+            surprise_me=surprise_me,
+            destination=destination,
+            accommodation=accommodation,
+            homeLocation=homeLocation
         )
         
         return result

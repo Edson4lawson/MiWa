@@ -94,7 +94,7 @@
 
            <button @click="startFlow" class="btn-premium">
 
-            <span></span>
+            <span>Decouvrez votre destination</span>
 
             <ArrowRight :size="20" class="icon-right" />
 

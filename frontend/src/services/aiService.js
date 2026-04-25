@@ -1,15 +1,16 @@
 import { aiApi } from '../api.js';
 
 /**
- * Service pour communiquer avec l'IA de planification MiWa
+ * Service pour communiquer avec l'IA de planification MiWa (désormais via Backend)
  */
 class AiService {
   /**
-   * Générer un itinéraire personnalisé avec l'IA
+   * Générer un itinéraire personnalisé avec l'IA via Laravel
    */
   static async generateItinerary(tripParams) {
     try {
-      const response = await aiApi.post('/api/plan', {
+      // baseURL contient déjà /api
+      const response = await aiApi.post('/plan', {
         budget: tripParams.budget || 1500,
         duration: tripParams.duration || 7,
         preferences: tripParams.preferences || ['culture', 'beach'],
@@ -17,7 +18,10 @@ class AiService {
         premium: tripParams.premium || false,
         intensity: tripParams.intensity || 'balanced',
         mobility: tripParams.mobility || 'fixed',
-        surprise_me: tripParams.surprise_me || false
+        surprise_me: tripParams.surprise_me || false,
+        destination: tripParams.destination || 'benin',
+        accommodation: tripParams.accommodation || 'hotel',
+        homeLocation: tripParams.homeLocation || ''
       });
 
       if (response.data.success) {
@@ -37,30 +41,22 @@ class AiService {
       return {
         success: false,
         error: error,
-        message: error.userMessage || "Impossible de communiquer avec l'IA"
+        message: error.userMessage || "Impossible de communiquer avec le backend (AI)"
       };
     }
   }
 
   /**
-   * Récupérer tous les lieux disponibles
+   * Récupérer tous les lieux disponibles depuis Backend
    */
   static async getPlaces() {
     try {
-      const response = await aiApi.get('/api/places');
+      const response = await aiApi.get('/places');
       
-      if (response.data.success) {
-        return {
+      return {
           success: true,
-          data: response.data.places,
-          total: response.data.total
-        };
-      } else {
-        return {
-          success: false,
-          error: response.data.error
-        };
-      }
+          data: response.data
+      };
     } catch (error) {
       console.error('Erreur récupération lieux:', error);
       return {
@@ -72,24 +68,23 @@ class AiService {
   }
 
   /**
-   * Vérifier le statut de l'IA
+   * Vérifier le statut
    */
   static async checkStatus() {
     try {
-      const response = await aiApi.get('/');
+      const response = await aiApi.get('/health');
       
       return {
         success: true,
         status: response.data.status || 'operational',
-        places_loaded: response.data.places_loaded || 0,
-        message: response.data.message || 'IA opérationnelle'
+        message: response.data.message || 'Serveur opérationnel'
       };
     } catch (error) {
-      console.error('Erreur statut IA:', error);
+      console.error('Erreur statut backend:', error);
       return {
         success: false,
         error: error,
-        message: error.userMessage || "IA indisponible"
+        message: error.userMessage || "Backend indisponible"
       };
     }
   }

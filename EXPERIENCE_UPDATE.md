@@ -71,7 +71,7 @@ L'IA simulée dans `Experience.vue` prend maintenant en compte ces paramètres :
 1. Aller sur http://localhost:5173/experience
 2. Répondre aux questions (observez l'effet 3D sur les cartes !).
 3. À la fin, la génération se lance.
-4. Le planning généré reflètera vos choix (ex: choisissez "Eco-Lodge", le jour 1 affichera "Check-in Eco-Lodge").
+4. Le planning généré reflètera vos choix (ex: **choisissez** "Eco-Lodge", le jour 1 affichera "Check-in Eco-Lodge").
 
 ---
 
