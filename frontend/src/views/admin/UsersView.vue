@@ -117,8 +117,8 @@ onMounted(async () => {
   try {
     const data = await api.get('/admin/users');
     if (data) {
-      users.value = data;
-      stats.value[0].value = String(users.value.length);
+      users.value = data.data || data;
+      stats.value[0].value = String(data.total || users.value.length);
       stats.value[1].value = String(users.value.filter(u => u.status === 'Actif').length);
     }
   } catch (err) { console.error('Users fetch error:', err); }

@@ -85,8 +85,9 @@ const filtered = computed(() => itineraries.value.filter(i => {
 onMounted(async () => {
   try {
     const data = await api.get('/admin/itineraries');
-    if (data && Array.isArray(data)) {
-      itineraries.value = data.map(t => ({ id: t.id, client: t.title || 'Voyage', destination: t.location || 'Bénin', duration: t.duration || 3, status: 'active' }));
+    const items = data?.data || data || [];
+    if (items && Array.isArray(items)) {
+      itineraries.value = items.map(t => ({ id: t.id, client: t.title || 'Voyage', destination: t.location || 'Bénin', duration: t.duration || 3, status: 'active' }));
     }
   } catch { /* use fallback */ }
   if (!itineraries.value.length) {
