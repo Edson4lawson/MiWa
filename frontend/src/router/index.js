@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from '../views/Home.vue';
-import HomeView from '../views/HomeView.vue';
 import Destination from '../views/Destination.vue';
 import Experience from '../views/Experience.vue';
 import PersonalizeTrip from '../views/PersonalizeTrip.vue';
@@ -23,12 +22,6 @@ const routes = [
     name: 'Home',
     component: Home,
     meta: { title: 'MiWa - Accueil' }
-  },
-  {
-    path: '/home-view',
-    name: 'HomeView',
-    component: HomeView,
-    meta: { title: 'MiWa - Accueil Vue' }
   },
   {
     path: '/personalize-trip',

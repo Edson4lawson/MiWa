@@ -42,7 +42,7 @@ const reviews = ref([]);
 onMounted(async () => {
   try {
     const data = await api.get('/admin/reviews');
-    if (data) reviews.value = data;
+    if (data) reviews.value = data.data || data;
   } catch { reviews.value = [{ id: 1, user: 'Marie D.', rating: 5, comment: 'Expérience incroyable !', date: 'Il y a 2j' }]; }
   finally { loading.value = false; }
 });
