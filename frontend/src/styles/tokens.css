@@ -1,0 +1,145 @@
+/* ============================================
+   MIWA DESIGN SYSTEM — TOKENS
+   Version: 3.0 "Precision Dark"
+   ============================================ */
+
+:root {
+  /* --- Primary: Rivera Blue --- */
+  --miwa-50: #EFF8FF;
+  --miwa-100: #D1EBFF;
+  --miwa-200: #A8D8FF;
+  --miwa-300: #6BBFFF;
+  --miwa-400: #38A3F5;
+  --miwa-500: #2D9CDB;
+  --miwa-600: #1E7BB8;
+  --miwa-700: #165D8E;
+  --miwa-800: #0F4065;
+  --miwa-900: #0A2A44;
+
+  /* --- Accent: Emerald --- */
+  --accent-50: #ECFDF5;
+  --accent-100: #D1FAE5;
+  --accent-200: #A7F3D0;
+  --accent-300: #6EE7B7;
+  --accent-400: #34D399;
+  --accent-500: #10B981;
+  --accent-600: #059669;
+  --accent-700: #047857;
+
+  /* --- Neutral: Slate System --- */
+  --neutral-950: #0A0F1A;
+  --neutral-900: #0F172A;
+  --neutral-800: #1A2332;
+  --neutral-700: #293548;
+  --neutral-600: #3B4963;
+  --neutral-500: #64748B;
+  --neutral-400: #94A3B8;
+  --neutral-300: #CBD5E1;
+  --neutral-200: #E2E8F0;
+  --neutral-100: #F1F5F9;
+  --neutral-50: #F8FAFC;
+
+  /* --- Semantic --- */
+  --success: #10B981;
+  --success-light: #10B98118;
+  --success-border: #10B98130;
+  --warning: #F59E0B;
+  --warning-light: #F59E0B18;
+  --warning-border: #F59E0B30;
+  --error: #EF4444;
+  --error-light: #EF444418;
+  --error-border: #EF444430;
+  --info: #2D9CDB;
+  --info-light: #2D9CDB18;
+  --info-border: #2D9CDB30;
+
+  /* --- Surfaces --- */
+  --surface-base: #050A14; /* Very dark blue/black for main background */
+  --surface-raised: #141E33; /* Significantly lighter for cards to pop */
+  --surface-overlay: #1E293B;
+  --surface-sidebar: #0A0F1A;
+
+  /* --- Borders --- */
+  --border-default: rgba(255, 255, 255, 0.12); /* More visible border */
+  --border-hover: rgba(255, 255, 255, 0.25);
+  --border-active: rgba(45, 156, 219, 0.4);
+  --border-focus: rgba(45, 156, 219, 0.5);
+
+  /* --- Spacing (8px grid) --- */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* --- Radius --- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.4);
+
+  /* --- Typography --- */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* --- Sidebar --- */
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 64px;
+  --header-height: 64px;
+
+  /* --- Transitions --- */
+  --transition-fast: 150ms ease;
+  --transition-default: 200ms ease;
+  --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

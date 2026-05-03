@@ -127,25 +127,30 @@ const handleLogin = async () => {
   error.value = '';
   
   try {
-    // Simulation Authentification Premium
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    const response = await fetch('http://localhost:8003/api/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(form.value)
+    });
     
-    if (form.value.email === 'admin@miwa.com' && form.value.password === 'miwaadmin') {
-      // Stocker la session sécurisée
-      localStorage.setItem('admin_token', 'miwa_secret_session_' + Date.now());
-      localStorage.setItem('admin_user', JSON.stringify({
-        name: 'Edson Lawson',
-        email: 'admin@miwa.com',
-        role: 'super_admin'
-      }));
-      
-      // Feedback visuel avant redirection (Optionnel mais premium)
-      router.push('/admin/dashboard');
+    const data = await response.json();
+    
+    if (response.ok && data.success) {
+       if (data.user.role === 'admin' || data.user.is_admin) {
+         localStorage.setItem('admin_token', data.token);
+         localStorage.setItem('admin_user', JSON.stringify(data.user));
+         router.push('/admin/dashboard');
+       } else {
+         error.value = 'Accès refusé: Droits administrateurs requis.';
+       }
     } else {
-      error.value = 'Accès refusé : Identifiants invalides.';
+      error.value = data.message || 'Identifiants invalides.';
     }
   } catch (err) {
-    error.value = 'Connexion au serveur impossible.';
+    error.value = 'Connexion au serveur backend impossible.';
   } finally {
     loading.value = false;
   }
@@ -201,7 +206,7 @@ onMounted(() => {
   -webkit-backdrop-filter: blur(30px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 40px;
-  padding: 50px 40px;
+  padding: 20px 40px;
   box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.6);
   position: relative;
 }

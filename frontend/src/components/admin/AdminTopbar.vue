@@ -1,58 +1,63 @@
 <template>
-  <header class="admin-topbar sticky top-0 z-40 bg-white border-b border-slate-100 flex items-center justify-between px-10 h-[72px] font-plus-jakarta">
+  <div class="h-20 w-full flex items-center justify-between font-plus-jakarta pointer-events-auto">
     
-    <!-- Left Section: Intelligent Search Cluster -->
-    <div class="flex items-center gap-4 flex-1">
-      <button class="flex items-center gap-3 px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-[12px] font-bold text-slate-500 hover:bg-slate-100 transition-all border-dashed shadow-sm">
-        <Sparkles :size="16" class="text-miwa-emerald" />
-        <span>Ask MiWa-AI</span>
-      </button>
-      
-      <div class="relative w-80 group ml-2">
-         <Search class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-slate-900 transition-all" :size="16" stroke-width="2.5" />
+    <!-- Intelligent Search Block -->
+    <div class="flex items-center gap-6">
+      <div class="hidden lg:flex relative w-96 group">
+         <div class="absolute inset-0 bg-white/[0.02] border border-white/5 rounded-2xl transition-all group-focus-within:border-miwa-rivera/30 group-focus-within:bg-white/[0.05] shadow-inner"></div>
+         <Search class="absolute  my-4 left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-miwa-rivera transition-all" :size="16" stroke-width="2" />
          <input 
            type="text" 
-           placeholder="Search anything..." 
-           class="w-full pl-11 pr-5 py-2.5 bg-white border border-transparent rounded-xl text-[14px] font-medium text-slate-700 outline-none focus:bg-slate-50 transition-all"
+           placeholder="Rechercher une commande, un membre..." 
+           class="w-full pl-12 pr-4 py-3 bg-transparent text-[13px] font-bold text-white outline-none relative z-10 placeholder:text-slate-600 transition-all font-outfit"
          />
+         <div class="absolute right-4 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-white/5 border border-white/10 rounded text-[10px] font-black text-slate-500 tracking-widest uppercase">Alt + K</div>
       </div>
     </div>
 
-    <!-- Right Section: Global Status & Utilities -->
-    <div class="flex items-center gap-6">
+    <!-- Status & Utilities Grid -->
+    <div class="flex items-center gap-8">
       
-      <!-- Last Update Indicator -->
-      <div class="flex items-center gap-2.5 text-slate-400 group cursor-default pr-6 border-r border-slate-100">
-         <Check :size="16" class="text-miwa-emerald" stroke-width="3" />
-         <span class="text-[12px] font-bold tracking-tight">Last updated now</span>
+      <!-- Live Status Shield -->
+      <div class="hidden xl:flex items-center gap-3 px-4 py-2 bg-miwa-emerald/5 border border-miwa-emerald/10 rounded-xl">
+         <div class="relative">
+           <div class="w-2 h-2 bg-miwa-emerald rounded-full"></div>
+           <div class="absolute inset-0 bg-miwa-emerald rounded-full animate-ping opacity-60"></div>
+         </div>
+         <span class="text-[10px] font-black tracking-[0.1em] uppercase text-miwa-emerald">Système Optimisé</span>
       </div>
 
-      <!-- Quick Action Utilities -->
+      <!-- Action Utility Buttons -->
       <div class="flex items-center gap-3">
-         <button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-all">
-            <Share2 :size="18" />
+         <button class="relative w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition-all border border-white/5 shadow-sm group">
+            <Bell :size="18" stroke-width="2" />
+            <div class="absolute top-2.5 right-2.5 w-2 h-2 bg-miwa-rivera rounded-full border-2 border-[#020617] group-hover:scale-125 transition-transform"></div>
          </button>
-         <button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-all relative">
-            <Bell :size="18" />
-            <div class="absolute top-3 right-3 w-1.5 h-1.5 bg-red-400 border border-white rounded-full"></div>
-         </button>
-         <button class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-all">
-            <HelpCircle :size="18" />
+         
+         <div class="h-8 w-[1px] bg-white/5 mx-1"></div>
+
+         <button @click="logout" class="w-11 h-11 flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/5 rounded-xl transition-all border border-white/5 group">
+            <LogOut :size="18" stroke-width="2" class="group-hover:translate-x-1 transition-transform" />
          </button>
       </div>
 
     </div>
-  </header>
+  </div>
 </template>
 
 <script setup>
-import { Sparkles, Search, Check, Share2, Bell, HelpCircle } from 'lucide-vue-next';
+import { Search, Bell, LogOut } from 'lucide-vue-next';
+import { useRouter } from 'vue-router';
 
-defineEmits(['menu-click']);
+const router = useRouter();
+
+const logout = () => {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    router.push('/admin/login');
+};
 </script>
 
 <style scoped>
-.admin-topbar {
-  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-}
+.font-outfit { font-family: 'Outfit', sans-serif; }
 </style>

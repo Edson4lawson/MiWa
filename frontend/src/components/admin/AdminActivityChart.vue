@@ -56,28 +56,28 @@ const chartData = {
   datasets: [
     {
       type: 'line',
-      label: 'Performance Line',
+      label: 'Volume de Transactions',
       data: props.data.map(d => d.val),
-      borderColor: '#10B981',
-      borderWidth: 2,
-      borderDash: [5, 5],
-      tension: 0.4,
-      pointRadius: 4,
-      pointBackgroundColor: '#10B981',
-      pointBorderColor: '#fff',
-      pointBorderWidth: 2,
+      borderColor: '#2D9CDB',
+      borderWidth: 3,
+      tension: 0.5,
+      pointRadius: 6,
+      pointHoverRadius: 8,
+      pointBackgroundColor: '#2D9CDB',
+      pointBorderColor: 'rgba(255,255,255,0.8)',
+      pointBorderWidth: 3,
       fill: true,
-      backgroundColor: 'rgba(16, 185, 129, 0.03)',
+      backgroundColor: 'rgba(45, 156, 219, 0.05)',
       order: 1
     },
     {
       type: 'bar',
-      label: 'Activity Base',
-      data: props.data.map(d => d.val + 1000), // Slightly offset bars for background effect
-      backgroundColor: '#F8FAFC',
-      hoverBackgroundColor: '#F1F5F9',
-      borderRadius: 8,
-      barThickness: 36,
+      label: 'Activité Globale',
+      data: props.data.map(d => d.val * 1.1),
+      backgroundColor: 'rgba(255,255,255,0.02)',
+      hoverBackgroundColor: 'rgba(255,255,255,0.05)',
+      borderRadius: 16,
+      barThickness: 40,
       order: 2
     }
   ]
@@ -86,15 +86,24 @@ const chartData = {
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
+  layout: {
+    padding: { top: 20 }
+  },
   plugins: {
     legend: { display: false },
     tooltip: {
-      backgroundColor: '#0F172A',
-      titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: '800' },
-      bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
-      padding: 12,
-      cornerRadius: 12,
-      displayColors: false
+      backgroundColor: 'rgba(2, 6, 23, 0.95)',
+      borderColor: 'rgba(255, 255, 255, 0.1)',
+      borderWidth: 1,
+      titleFont: { family: 'Outfit', size: 13, weight: '800' },
+      bodyFont: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
+      padding: 16,
+      cornerRadius: 16,
+      displayColors: false,
+      usePointStyle: true,
+      callbacks: {
+        label: (context) => ` ${context.parsed.y} XOF`
+      }
     }
   },
   scales: {
@@ -102,13 +111,13 @@ const chartOptions = {
       grid: { display: false },
       border: { display: false },
       ticks: { 
-        color: '#94A3B8', 
-        font: { family: 'Plus Jakarta Sans', size: 11, weight: '700' }, 
+        color: '#64748B', 
+        font: { family: 'Plus Jakarta Sans', size: 10, weight: '800' }, 
         padding: 20 
       }
     },
     y: {
-      display: false, // Velto style has hidden Y axis for main chart
+      display: false,
       grid: { display: false }
     }
   }

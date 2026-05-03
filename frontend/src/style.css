@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
 :root {
   /* MiWa New Color Palette */
@@ -91,4 +92,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .fade-in {
   animation: fadeIn 0.8s ease forwards;
+}
+
+/* --- Admin Utilities --- */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--surface-base), 0 0 0 4px var(--miwa-500);
 }

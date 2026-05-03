@@ -1,116 +1,153 @@
 <template>
-  <aside class="admin-sidebar fixed top-0 left-0 h-screen w-[280px] bg-white border-r border-slate-100 flex flex-col z-50 font-plus-jakarta">
-    <!-- Brand & Create Button -->
-    <div class="px-6 py-8">
-      <div class="flex items-center gap-3 mb-8 px-2">
-        <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white">
-          <Zap :size="16" stroke-width="3" />
-        </div>
-        <span class="text-xl font-bold text-slate-900 tracking-tight">MiWa <span class="text-[10px] font-medium text-slate-400 block leading-none">Professional Plan</span></span>
+  <aside
+    class="h-screen bg-[var(--surface-sidebar)] border-r border-[var(--border-default)] z-50 transition-all duration-300 flex flex-col shrink-0 sticky top-0 select-none"
+    :class="collapsed ? 'w-16' : 'w-60'"
+  >
+    <!-- Logo -->
+    <div class="h-16 flex items-center px-4 border-b border-[var(--border-default)] gap-3">
+      <div class="w-9 h-9 rounded-xl bg-[var(--miwa-500)]/10 flex items-center justify-center shrink-0">
+        <img src="../../assets/MiWa-icone.png" alt="MiWa" class="w-5 h-5 object-contain" />
       </div>
-      
-      <button class="w-full flex items-center justify-between px-5 py-3.5 bg-miwa-emerald text-white rounded-xl font-bold text-[13px] shadow-lg shadow-miwa-emerald/20 hover:bg-emerald-600 transition-all group">
-         <div class="flex items-center gap-3">
-            <Plus :size="18" stroke-width="3" />
-            <span>Créer</span>
-         </div>
-         <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md opacity-60 group-hover:opacity-100">N</span>
+      <Transition name="fade-text">
+        <span v-if="!collapsed" class="font-semibold text-white tracking-tight text-[15px]">MiWa Admin</span>
+      </Transition>
+      <button
+        v-if="!collapsed"
+        @click="toggle"
+        class="ml-auto p-1.5 rounded-lg hover:bg-[rgba(255,255,255,0.06)] text-[var(--neutral-500)] transition-colors"
+      >
+        <PanelLeft :size="16" />
       </button>
     </div>
 
-    <!-- Navigation Menu -->
-    <nav class="flex-1 px-4 overflow-y-auto scrollbar-hide py-2">
-      <!-- Main Group -->
-      <ul class="space-y-1 mb-10">
-        <li v-for="item in mainItems" :key="item.id">
-          <button
-            @click="$emit('item-click', item.id)"
-            class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group relative"
-            :class="activeItem === item.id ? 'bg-slate-50 text-slate-900' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'"
-          >
-            <div :class="activeItem === item.id ? 'text-miwa-emerald' : 'text-slate-400 group-hover:text-slate-600'">
-              <component :is="item.icon" :size="20" :stroke-width="2" />
-            </div>
-            <span class="text-[14px] font-bold tracking-tight">{{ item.label }}</span>
-            <div v-if="activeItem === item.id" class="absolute left-[-16px] w-1 h-5 bg-miwa-emerald rounded-r-full"></div>
-          </button>
-        </li>
-      </ul>
+    <!-- Collapsed expand trigger -->
+    <button
+      v-if="collapsed"
+      @click="toggle"
+      class="absolute -right-3 top-[74px] w-6 h-6 bg-[var(--miwa-500)] rounded-full flex items-center justify-center shadow-lg hover:bg-[var(--miwa-600)] transition-colors z-50"
+    >
+      <PanelRight :size="12" class="text-white" />
+    </button>
 
-      <!-- Secondary Group (Sales etc) -->
-      <div class="mb-4">
-        <div class="flex items-center justify-between px-4 mb-3">
-          <span class="text-[11px] font-black text-slate-300 uppercase tracking-widest">Opérations</span>
-          <ChevronDown :size="12" class="text-slate-300" />
-        </div>
-        <ul class="space-y-1">
-          <li v-for="item in opItems" :key="item.id">
-             <button
-              @click="$emit('item-click', item.id)"
-              class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group text-slate-500 hover:bg-slate-50 hover:text-slate-900"
-            >
-              <div class="text-slate-400 group-hover:text-slate-600">
-                <component :is="item.icon" :size="20" :stroke-width="2" />
-              </div>
-              <span class="text-[14px] font-bold tracking-tight">{{ item.label }}</span>
-            </button>
-          </li>
-        </ul>
+    <!-- Navigation -->
+    <nav class="flex-1 py-4 px-2 flex flex-col gap-1 overflow-y-auto scrollbar-hide">
+      <!-- Main Section -->
+      <div v-if="!collapsed" class="px-3 mb-2 mt-1">
+        <span class="text-[11px] font-medium text-[var(--neutral-500)] uppercase tracking-wider">Principal</span>
       </div>
+
+      <SidebarNavItem
+        v-for="item in mainItems"
+        :key="item.id"
+        :item="item"
+        :active="activeItem === item.id"
+        :collapsed="collapsed"
+        @click="navigate(item.route)"
+      />
+
+      <!-- Divider -->
+      <div class="my-4 mx-2 border-t border-[var(--border-default)]" />
+
+      <!-- System Section -->
+      <div v-if="!collapsed" class="px-3 mb-2">
+        <span class="text-[11px] font-medium text-[var(--neutral-500)] uppercase tracking-wider">Système</span>
+      </div>
+
+      <SidebarNavItem
+        v-for="item in systemItems"
+        :key="item.id"
+        :item="item"
+        :active="activeItem === item.id"
+        :collapsed="collapsed"
+        @click="navigate(item.route)"
+      />
     </nav>
 
-    <!-- Bottom Plan Card & Profile -->
-    <div class="p-6 mt-auto">
-      <div class="bg-slate-50 border border-slate-100 p-5 rounded-2xl mb-6 relative overflow-hidden group">
-         <div class="relative z-10">
-            <h4 class="text-[13px] font-black text-slate-900 mb-1">3 jours restants !</h4>
-            <p class="text-[11px] text-slate-500 font-medium mb-4 leading-snug">Sélectionnez le meilleur plan pour débloquer toutes les fonctionnalités.</p>
-            <div class="w-full h-1.5 bg-slate-200 rounded-full mb-4 overflow-hidden">
-               <div class="h-full bg-miwa-emerald" style="width: 75%"></div>
-            </div>
-            <button class="w-full py-2 bg-white border border-slate-200 rounded-lg text-[12px] font-bold text-slate-700 hover:border-miwa-emerald hover:text-miwa-emerald transition-all shadow-sm">Améliorer Plan</button>
-         </div>
-         <div class="absolute -right-4 -bottom-4 opacity-5 group-hover:scale-125 transition-transform">
-            <Zap :size="80" />
-         </div>
-      </div>
+    <!-- AI Assistant Trigger -->
+    <div v-if="!collapsed" class="px-3 pb-3">
+      <button
+        @click="$emit('open-ai')"
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-[var(--miwa-500)]/10 to-[var(--accent-500)]/10 border border-[var(--miwa-500)]/20 text-[var(--miwa-400)] hover:from-[var(--miwa-500)]/15 hover:to-[var(--accent-500)]/15 transition-all group"
+      >
+        <Sparkles :size="16" class="group-hover:rotate-12 transition-transform" />
+        <div class="text-left flex-1">
+          <p class="text-[13px] font-medium">MiWa AI</p>
+          <p class="text-[11px] text-[var(--neutral-500)]">Demander aide</p>
+        </div>
+      </button>
+    </div>
 
-      <div class="flex items-center gap-3 group cursor-pointer border-t border-slate-50 pt-6">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 overflow-hidden border border-slate-200 hover:scale-105 transition-transform flex items-center justify-center text-white font-black">
-          EL
+    <!-- User Profile -->
+    <div class="p-3 border-t border-[var(--border-default)]">
+      <button class="flex items-center gap-3 w-full p-2.5 rounded-xl hover:bg-[rgba(255,255,255,0.04)] transition-colors group">
+        <div class="w-9 h-9 rounded-xl bg-[var(--miwa-500)]/15 flex items-center justify-center shrink-0">
+          <span class="text-[12px] font-semibold text-[var(--miwa-400)]">{{ userInitials }}</span>
         </div>
-        <div class="flex-1 overflow-hidden">
-          <p class="text-[13px] font-bold text-slate-900 truncate tracking-tight">Edson Lawson</p>
-          <p class="text-[11px] font-medium text-slate-400 truncate leading-none mt-0.5">edson@miwa.net</p>
+        <div v-if="!collapsed" class="flex-1 text-left min-w-0">
+          <p class="text-[13px] font-medium text-white truncate">{{ userName }}</p>
+          <p class="text-[11px] text-[var(--neutral-500)]">Super Admin</p>
         </div>
-        <ChevronRight :size="14" class="text-slate-300 group-hover:translate-x-1 transition-transform" />
-      </div>
+        <Settings v-if="!collapsed" :size="14" class="text-[var(--neutral-600)] group-hover:text-[var(--neutral-400)] transition-colors shrink-0" />
+      </button>
     </div>
   </aside>
 </template>
 
 <script setup>
-import { 
-  Plus, Layout, CreditCard, Receipt, Users, Compass, BarChart3, Settings, ChevronDown, ChevronRight, Zap
-} from 'lucide-vue-next';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { Layout, Sparkles, Compass, Users, CalendarDays, MessageSquare, BarChart3, Settings, PanelLeft, PanelRight } from 'lucide-vue-next';
+import SidebarNavItem from './SidebarNavItem.vue';
 
-defineProps({ activeItem: String });
-defineEmits(['item-click']);
+const props = defineProps({ collapsed: Boolean });
+const emit = defineEmits(['toggle', 'open-ai']);
+
+const route = useRoute();
+const router = useRouter();
+
+const toggle = () => {
+  emit('toggle');
+  localStorage.setItem('sidebar-collapsed', JSON.stringify(!props.collapsed));
+};
+
+const activeItem = computed(() => {
+  const path = route.path;
+  if (path.includes('/dashboard')) return 'dashboard';
+  if (path.includes('/itineraries')) return 'itineraries';
+  if (path.includes('/users')) return 'users';
+  if (path.includes('/reservations')) return 'reservations';
+  if (path.includes('/reviews')) return 'reviews';
+  if (path.includes('/analytics')) return 'analytics';
+  if (path.includes('/settings')) return 'settings';
+  return 'dashboard';
+});
 
 const mainItems = [
-  { id: 'dashboard', label: 'Dashboard', icon: Layout },
-  { id: 'payments', label: 'Paiements', icon: CreditCard },
-  { id: 'bills', label: 'Factures', icon: Receipt },
-  { id: 'users', label: 'Contacts', icon: Users },
-  { id: 'itineraries', label: 'Guides', icon: Compass }
+  { id: 'dashboard', label: 'Tableau de bord', icon: Layout, route: '/admin/dashboard' },
+  { id: 'itineraries', label: 'Itinéraires IA', icon: Sparkles, route: '/admin/itineraries' },
+  { id: 'users', label: 'Membres', icon: Users, route: '/admin/users' },
+  { id: 'reservations', label: 'Réservations', icon: CalendarDays, route: '/admin/reservations' },
+  { id: 'reviews', label: 'Avis', icon: MessageSquare, route: '/admin/reviews' },
 ];
 
-const opItems = [
-  { id: 'analytics', label: 'Analytique', icon: BarChart3 },
-  { id: 'settings', label: 'Paramètres', icon: Settings }
+const systemItems = [
+  { id: 'analytics', label: 'Analytiques', icon: BarChart3, route: '/admin/analytics' },
+  { id: 'settings', label: 'Paramètres', icon: Settings, route: '/admin/settings' },
 ];
+
+const navigate = (path) => router.push(path);
+
+const adminUser = computed(() => {
+  try { return JSON.parse(localStorage.getItem('admin_user') || '{}'); } catch { return {}; }
+});
+const userName = computed(() => adminUser.value.name || 'Admin');
+const userInitials = computed(() => {
+  const name = userName.value;
+  return name.split(' ').map(w => w.charAt(0)).slice(0, 2).join('').toUpperCase();
+});
 </script>
 
 <style scoped>
-.scrollbar-hide::-webkit-scrollbar { display: none; }
+.fade-text-enter-active, .fade-text-leave-active { transition: opacity 0.15s ease; }
+.fade-text-enter-from, .fade-text-leave-to { opacity: 0; }
 </style>

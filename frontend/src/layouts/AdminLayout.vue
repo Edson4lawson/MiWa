@@ -1,83 +1,80 @@
 <template>
-  <div class="miwa-admin-root min-h-screen bg-[#FDFDFF] font-plus-jakarta flex">
-    
-    <!-- Sidebar Velto Style (280px) -->
-    <AdminSidebar 
-      :active-item="activeMenuItem"
-      @item-click="handleMenuItemClick"
+  <div class="min-h-screen bg-[var(--surface-base)] text-[var(--neutral-200)] font-sans antialiased flex">
+    <!-- Sidebar -->
+    <AdminSidebar
+      :collapsed="sidebarCollapsed"
+      @toggle="sidebarCollapsed = !sidebarCollapsed"
+      @open-ai="showAiPanel = true"
     />
 
-    <!-- Main Content Area (Offset by 280px) -->
-    <div class="flex-1 ml-[280px] flex flex-col min-h-screen relative z-10">
-      
-      <!-- Topbar Header (Velto Style) -->
-      <AdminTopbar 
-        :user-name="userName"
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+      <!-- Header -->
+      <AdminHeader
+        @open-search="showCommandPalette = true"
+        @open-notifications="showNotifications = true"
       />
 
-      <!-- Dashboard Body -->
-      <main class="flex-1 p-8 relative">
+      <!-- Page Content -->
+      <main class="flex-1 px-12 pt-10 pb-24 overflow-auto">
         <router-view v-slot="{ Component }">
-          <transition name="page-fade" mode="out-in">
+          <Transition name="page" mode="out-in">
             <component :is="Component" />
-          </transition>
+          </Transition>
         </router-view>
       </main>
-
-      <!-- Minimal Footer -->
-      <footer class="px-10 py-8 text-[11px] font-bold text-slate-300 uppercase tracking-widest text-right">
-         © 2024 MiWa Professional Portfolio
-      </footer>
     </div>
+
+    <!-- Global Toast Container -->
+    <BaseToast />
+
+    <!-- Command Palette Modal (⌘K) -->
+    <CommandPalette v-model="showCommandPalette" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { useRouter } from 'vue-router';
 import AdminSidebar from '../components/admin/AdminSidebar.vue';
-import AdminTopbar from '../components/admin/AdminTopbar.vue';
+import AdminHeader from '../components/admin/AdminHeader.vue';
+import BaseToast from '../components/ui/BaseToast.vue';
+import CommandPalette from '../components/admin/CommandPalette.vue';
 
-const route = useRoute();
 const router = useRouter();
-const userName = ref('Edson Lawson');
+const sidebarCollapsed = ref(false);
+const showCommandPalette = ref(false);
+const showAiPanel = ref(false);
+const showNotifications = ref(false);
 
-const activeMenuItem = computed(() => {
-  const path = route.path;
-  if (path.includes('dashboard')) return 'dashboard';
-  if (path.includes('users')) return 'users';
-  if (path.includes('reservations')) return 'reservations';
-  if (path.includes('itineraries')) return 'itineraries';
-  if (path.includes('reviews')) return 'reviews';
-  if (path.includes('analytics')) return 'analytics';
-  if (path.includes('settings')) return 'settings';
-  return 'dashboard';
+onMounted(() => {
+  // Restore sidebar state
+  const saved = localStorage.getItem('sidebar-collapsed');
+  if (saved !== null) sidebarCollapsed.value = JSON.parse(saved);
+
+  // Auth guard
+  const token = localStorage.getItem('admin_token');
+  const user = JSON.parse(localStorage.getItem('admin_user') || '{}');
+  if (!token || (user.role !== 'admin' && !user.is_admin)) {
+    router.push('/admin/login');
+  }
 });
 
-const handleMenuItemClick = (itemId) => {
-  const routes = {
-    'dashboard': '/admin/dashboard',
-    'users': '/admin/users',
-    'reservations': '/admin/reservations',
-    'itineraries': '/admin/itineraries',
-    'reviews': '/admin/reviews',
-    'analytics': '/admin/analytics',
-    'settings': '/admin/settings'
-  };
-  if (routes[itemId]) router.push(routes[itemId]);
+// Global keyboard shortcut: ⌘K / Ctrl+K
+const handleKeydown = (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    showCommandPalette.value = !showCommandPalette.value;
+  }
 };
+
+onMounted(() => window.addEventListener('keydown', handleKeydown));
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 </script>
 
-<style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-.font-plus-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-
-.page-fade-enter-active, .page-fade-leave-active { transition: all 0.2s ease-out; }
-.page-fade-enter-from { opacity: 0; transform: translateY(4px); }
-.page-fade-leave-to { opacity: 0; transform: translateY(-4px); }
-
-@media (max-width: 1024px) {
-  .miwa-admin-root { display: block; }
-}
+<style>
+.page-enter-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.page-leave-active { transition: opacity 0.15s ease; }
+.page-enter-from { opacity: 0; transform: translateY(8px); }
+.page-leave-to { opacity: 0; }
 </style>

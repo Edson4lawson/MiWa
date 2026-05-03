@@ -137,7 +137,7 @@
 
     <!-- CTA Section Final -->
     <section class="cta-section pt-20 pb-32 px-8" data-aos="fade-up">
-      <div class="cta-card glass-panel text-center">
+      <div class="cta-card glass-panel text-center" id="mb">
         <h2 class="hero-title" style="font-size: clamp(2rem, 4vw, 2.5rem); margin-bottom: 20px;">L'aventure commence ici</h2>
         <p class="hero-description" style="color: var(--miwa-text-muted); margin-bottom: 40px;">Prêt à explorer le Bénin ? Créez votre itinéraire sur-mesure grâce à notre IA.</p>
         <button @click="goToExperience" class="btn-premium">
@@ -576,7 +576,7 @@ section { position: relative; z-index: 1; }
 .fest-desc { font-size: 1.05rem; color: #94A3B8; line-height: 1.6; font-weight: 300;}
 
 /* =========== UI GENERALE & MODAL =========== */
-.btn-premium:hover { background: var(--miwa-emerald); color: white; transform: translateY(-2px); box-shadow: 0 15px 35px rgba(16, 185, 129, 0.3); }
+.btn-premium:hover { background: var(--miwa-emerald); color: white; transform: translateY(-2px); box-shadow: 0 15px 35px mb-18 rgba(16, 185, 129, 0.3); }
 .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); padding: 14px 35px; border-radius: 50px; font-weight: 500; cursor: pointer; transition: all 0.4s ease;}
 .btn-outline:hover { background: white; color: black; border-color: white;}
 .btn-primary-sm { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 12px 25px; border-radius: 50px; color: white; cursor: pointer; transition: all 0.3s ease; font-weight: 500; font-size: 0.95rem;}

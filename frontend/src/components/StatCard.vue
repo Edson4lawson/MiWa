@@ -56,26 +56,6 @@ const changeColorClass = computed(() => {
   return props.change.startsWith('+') ? 'text-green-600' : 'text-red-600'
 })
 </script>
-const props = defineProps({
-  icon: Object,
-  label: String,
-  value: String,
-  evolution: Number,
-  lastPeriod: String,
-  color: { type: String, default: 'sky' },
-  suffix: String
-})
-
-const getBgColor = () => {
-  const mapping = {
-    sky: 'rgba(14, 165, 233, 0.1)',
-    emerald: 'rgba(16, 185, 129, 0.1)',
-    rose: 'rgba(244, 63, 94, 0.1)',
-    amber: 'rgba(245, 158, 11, 0.1)'
-  }
-  return mapping[props.color] || 'rgba(148, 163, 184, 0.1)'
-}
-</script>
 
 <style scoped>
 /* Force dynamic color classes if needed, though Tailwind 4 handles them well */

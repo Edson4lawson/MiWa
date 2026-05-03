@@ -1,129 +1,179 @@
 <template>
-  <div class="itineraries-v3 animate-in fade-in slide-in-from-bottom-5 duration-1000 font-plus-jakarta">
-    <!-- Header V3 -->
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-10 mb-16">
-      <div>
-        <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight mb-2">Intelligence AI</h1>
-        <p class="text-slate-500 font-bold text-lg leading-none">Analyse des performances et de la diversité du moteur de recommandation.</p>
-      </div>
-      <div class="flex gap-4">
-        <button class="px-8 py-4 bg-slate-900 text-white rounded-2xl font-black text-[12px] uppercase tracking-widest shadow-xl shadow-slate-950/20 hover:scale-[1.03] transition-all flex items-center gap-4 group">
-           <Settings2 :size="18" stroke-width="3" /> Configuration IA
-        </button>
-      </div>
+  <div class="itineraries-v4 animate-in fade-in duration-1000 font-plus-jakarta pb-10">
+    
+    <!-- Luxury Header -->
+    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-8 mb-12">
+       <div>
+          <div class="flex items-center gap-3 mb-3">
+             <div class="w-2 h-2 bg-miwa-rivera rounded-full animate-pulse shadow-[0_0_10px_var(--miwa-rivera)]"></div>
+             <span class="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">Moteur de Voyage IA</span>
+          </div>
+          <h1 class="text-4xl font-bold text-white tracking-tight mb-2 font-outfit">Itinéraires & Intelligence</h1>
+          <p class="text-slate-400 font-medium text-[14px]">Supervision algorithmique et curation des circuits premium MiWa.</p>
+       </div>
+       <div class="flex items-center gap-4">
+          <button class="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-2xl font-bold text-[12px] transition-all flex items-center gap-3 backdrop-blur-md group">
+             <Settings2 :size="16" class="group-hover:rotate-90 transition-transform duration-500" /> Paramètres IA
+          </button>
+       </div>
     </div>
 
-    <!-- Health Stats Matrix V3 -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-20">
-      <div v-for="s in metrics" :key="s.label" class="bg-white p-8 rounded-3xl border border-slate-50 shadow-sm hover:shadow-xl transition-all duration-500 group">
-        <div class="flex items-center gap-4 mb-4">
-           <div :class="s.color" class="w-10 h-10 rounded-xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
-              <component :is="s.icon" :size="18" stroke-width="3" />
-           </div>
-           <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest">{{ s.label }}</p>
-        </div>
-        <h3 class="text-3xl font-black text-slate-900 tracking-tighter">{{ s.value }}</h3>
-        <p class="text-[11px] font-black text-miwa-emerald mt-2 flex items-center gap-1.5">+{{ s.growth }}% évolution</p>
-      </div>
-    </div>
-
-    <!-- Itinerary Insights Area -->
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-10">
-      
-      <!-- List View: Highly Generated Plans -->
-      <div class="xl:col-span-8">
-        <div class="bg-white p-12 rounded-[40px] shadow-[0_30px_60px_rgba(0,0,0,0.02)] border border-slate-50">
-           <div class="flex items-center justify-between mb-12">
-              <h2 class="text-2xl font-black text-slate-900 tracking-tight leading-none mb-0">Plans les plus populaires</h2>
-              <div class="relative w-64">
-                <Search class="absolute left-6 text-slate-300" :size="14" />
-                <input type="text" placeholder="Rechercher voyage..." class="w-full pl-14 pr-6 py-3.5 bg-slate-50 border border-slate-50 rounded-2xl text-[12px] font-bold outline-none" />
-              </div>
-           </div>
-
-           <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
-             <div v-for="it in itineraries" :key="it.id" class="itinerary-card group cursor-pointer hover:translate-y-[-5px] transition-all duration-500">
-               <div class="h-60 bg-slate-100 rounded-3xl mb-6 relative overflow-hidden shadow-sm group-hover:shadow-2xl transition-all">
-                 <div class="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent"></div>
-                 <div class="absolute bottom-6 left-6 right-6 flex justify-between items-center">
-                   <span class="px-4 py-1.5 bg-white/95 backdrop-blur-md rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-900">{{ it.category }}</span>
-                   <div class="px-3.5 py-1.5 bg-black/40 backdrop-blur-md rounded-xl text-[9px] font-black text-white uppercase tracking-widest flex items-center gap-2">
-                     <Clock :size="10" /> {{ it.duration }} jours
-                   </div>
-                 </div>
-               </div>
-               <h4 class="text-xl font-black text-slate-900 tracking-tight leading-none mb-2">{{ it.title }}</h4>
-               <p class="text-[12px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-2 mb-4">
-                 <MapPin :size="14" stroke-width="3" /> {{ it.location }}
-               </p>
-               <div class="flex items-center justify-between pt-4 border-t border-slate-50">
-                 <div class="flex items-center gap-1.5 font-black text-[13px] text-slate-800"><Star :size="14" class="text-orange-400 fill-orange-400" /> {{ it.rating }}</div>
-                 <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest leading-none">{{ it.generationCount }} gén.</p>
-               </div>
+    <!-- Metrics Matrix -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-10">
+       <div v-for="s in metrics" :key="s.label" class="glass-premium p-8 rounded-[32px] group hover:bg-white/5 transition-all duration-500 relative overflow-hidden">
+          <div class="flex items-center justify-between mb-6 relative z-10">
+             <div class="w-12 h-12 rounded-2xl flex items-center justify-center bg-white/5 border border-white/10 group-hover:border-miwa-rivera/30 transition-all">
+                <component :is="s.icon" :size="20" class="text-white" />
              </div>
-           </div>
-        </div>
-      </div>
+             <span class="text-[10px] font-black text-miwa-rivera uppercase tracking-widest bg-miwa-rivera/5 px-2 py-1 rounded">Live</span>
+          </div>
+          <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em] mb-1 relative z-10">{{ s.label }}</p>
+          <h3 class="text-3xl font-black text-white tracking-tighter relative z-10">{{ s.value }}</h3>
+       </div>
+    </div>
 
-      <!-- AI Status & Metadata Panel -->
-      <div class="xl:col-span-4 space-y-10">
-         <div class="bg-indigo-900 p-10 rounded-[40px] text-white relative overflow-hidden group">
-            <div class="absolute -right-16 -top-16 opacity-10 group-hover:rotate-12 transition-all duration-1000">
-              <Cpu :size="200" stroke-width="1.5" />
-            </div>
-            <h3 class="text-[9px] font-black uppercase tracking-[0.3em] text-indigo-300 mb-10 relative z-10">Performance IA</h3>
-            <div class="mb-14 relative z-10">
-               <h4 class="text-5xl font-black mb-3">99.2%</h4>
-               <p class="text-indigo-400 font-black text-[10px] uppercase tracking-[0.2em] leading-none mb-0 leading-none">Précision Moyenne du Modèle</p>
-            </div>
-            <div class="space-y-6 relative z-10">
-               <div v-for="l in ['Taux de Conversion IT', 'Temps Réponse']" :key="l">
-                  <div class="flex justify-between items-center mb-4"><span class="text-[11px] font-black text-indigo-300 uppercase tracking-widest">{{ l }}</span> <span class="text-[10px] font-bold">Excellent</span></div>
-                  <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <div class="h-full bg-white opacity-80" style="width: 88%"></div>
-                  </div>
-               </div>
-            </div>
-         </div>
+    <!-- Intelligence Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+       
+       <!-- Catalog Matrix -->
+       <div class="xl:col-span-8 glass-premium rounded-[40px] overflow-hidden flex flex-col">
+          <div class="p-8 border-b border-white/5 flex flex-col sm:row justify-between items-center gap-6 bg-white/[0.02]">
+             <h2 class="text-xl font-bold text-white font-outfit uppercase tracking-tight">Bibliothèque de Circuits</h2>
+             <div class="relative w-full sm:w-80 group">
+                <Search class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-miwa-rivera transition-all" :size="16" />
+                <input 
+                  type="text" 
+                  placeholder="Filtrer par destination..." 
+                  class="w-full pl-12 pr-4 py-3 bg-black/20 border border-white/10 rounded-2xl text-[12px] font-bold text-white outline-none focus:border-miwa-rivera transition-all font-outfit" 
+                />
+             </div>
+          </div>
 
-         <div class="bg-white p-10 rounded-[40px] border border-slate-100 shadow-sm shadow-slate-900/5 min-h-[300px]">
-            <h3 class="text-[9px] font-black uppercase tracking-[0.3em] text-slate-300 mb-10">Tâches de fond</h3>
-            <div class="space-y-8">
-               <div v-for="log in logs" :key="log.id" class="flex items-start gap-4">
-                  <div class="w-2.5 h-2.5 rounded-full mt-1.5 shadow-[0_0_8px_rgba(45,156,219,0.3)] transition-all group-hover:scale-125" :class="log.success ? 'bg-miwa-emerald' : 'bg-red-400'"></div>
-                  <div>
-                    <p class="text-[15px] font-black text-slate-900 tracking-tight leading-none mb-1.5">{{ log.topic }}</p>
-                    <p class="text-[9px] font-bold text-slate-300 uppercase tracking-widest leading-none">{{ log.time }}</p>
-                  </div>
-               </div>
+          <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div v-for="it in itineraries" :key="it.id" class="glass-premium p-6 rounded-[24px] border-white/5 bg-white/[0.02] hover:bg-white/5 transition-all group/card cursor-pointer">
+              <div class="flex justify-between items-start mb-6">
+                <span class="px-3 py-1 bg-miwa-emerald/10 text-miwa-emerald border border-miwa-emerald/20 rounded-xl text-[10px] font-black uppercase tracking-widest">{{ it.category }}</span>
+                <div class="text-[10px] font-black text-slate-400 flex items-center gap-2 bg-black/30 px-3 py-1.5 rounded-lg border border-white/5">
+                  <Clock :size="12" class="text-miwa-rivera" /> {{ it.duration }} JOURS
+                </div>
+              </div>
+              
+              <h4 class="text-2xl font-bold text-white mb-2 font-outfit tracking-tight group-hover/card:text-miwa-rivera transition-colors">{{ it.title }}</h4>
+              <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-6">
+                <MapPin :size="12" class="text-miwa-rivera" /> {{ it.location }}
+              </div>
+              
+              <div class="flex items-center justify-between pt-5 border-t border-white/5">
+                <div class="flex items-center gap-1.5">
+                   <div class="flex gap-0.5">
+                      <Star v-for="i in 5" :key="i" :size="10" :class="i <= 4 ? 'text-miwa-rivera fill-miwa-rivera' : 'text-slate-700'" />
+                   </div>
+                   <span class="text-[12px] font-black text-white ml-1">{{ it.rating }}</span>
+                </div>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{{ it.generationCount }} Générations</p>
+              </div>
             </div>
-         </div>
-      </div>
+          </div>
+          
+          <div v-if="loading" class="p-20 flex flex-col items-center justify-center gap-4">
+             <Loader2 class="animate-spin text-miwa-rivera" :size="40" />
+          </div>
+       </div>
+
+       <!-- AI Status & Optimization Sidepanel -->
+       <div class="xl:col-span-4 space-y-8">
+          
+          <!-- Neural Precision Shield -->
+          <div class="glass-premium rounded-[40px] p-8 relative overflow-hidden group">
+             <div class="absolute -right-4 -top-4 w-32 h-32 bg-miwa-emerald/5 rounded-full blur-3xl"></div>
+             <h3 class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 mb-8 flex items-center gap-3">
+                <Cpu :size="16" class="text-miwa-emerald" /> Précision Algorithmique
+             </h3>
+             <div class="mb-10 text-center">
+                <h4 class="text-6xl font-black text-white font-outfit tracking-tighter mb-2">99.2<span class="text-miwa-emerald text-3xl">%</span></h4>
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-miwa-emerald/10 text-miwa-emerald rounded-full text-[10px] font-black uppercase">Statut Optimal</div>
+             </div>
+             
+             <div class="space-y-6">
+                <div v-for="(v, l) in {'Taux de Réponse': 94, 'Cohérence Logique': 88, 'Latence (ms)': 12}" :key="l">
+                   <div class="flex justify-between mb-3 text-[11px] font-black uppercase tracking-widest">
+                      <span class="text-slate-400 font-medium">{{ l }}</span> 
+                      <span class="text-white">{{ l === 'Latence (ms)' ? v : v + '%' }}</span>
+                   </div>
+                   <div class="w-full h-1.5 bg-black/40 rounded-full overflow-hidden border border-white/5">
+                     <div class="h-full bg-gradient-to-r from-miwa-rivera to-miwa-emerald transition-all duration-1000" :style="`width: ${l === 'Latence (ms)' ? 20 : v}%`"></div>
+                   </div>
+                </div>
+             </div>
+          </div>
+
+          <!-- Activity Stream -->
+          <div class="glass-premium rounded-[40px] p-8">
+             <h3 class="text-[11px] font-black uppercase tracking-[0.2em] text-slate-500 mb-8 flex items-center gap-3">
+               <Activity :size="16" class="text-miwa-rivera" /> Flux des Opérations
+             </h3>
+             <div class="space-y-6">
+                <div v-for="log in logs" :key="log.id" class="flex items-start gap-4 group/log">
+                   <div class="w-2 h-2 rounded-full mt-2 group-hover/log:scale-150 transition-transform shadow-[0_0_8px_var(--miwa-emerald)]" 
+                        :class="log.success ? 'bg-miwa-emerald' : 'bg-red-500'"></div>
+                   <div>
+                     <p class="text-[14px] font-bold text-white tracking-tight leading-tight mb-1">{{ log.topic }}</p>
+                     <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">{{ log.time }}</p>
+                   </div>
+                </div>
+             </div>
+             <button class="w-full mt-10 py-4 bg-white/5 border border-white/10 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-white hover:text-slate-950 transition-all">Voir l'historique complet</button>
+          </div>
+       </div>
 
     </div>
   </div>
 </template>
 
 <script setup>
-import { Settings2, Zap, Layout, Star, MapPin, Clock, Search, Cpu } from 'lucide-vue-next';
+import { Settings2, Zap, Layout, Star, MapPin, Clock, Search, Cpu, Activity, Loader2 } from 'lucide-vue-next';
+import { ref, onMounted } from 'vue';
+import { api } from '../services/api';
 
-const metrics = [
-  { label: 'Total Itinéraires', value: '1,492', icon: Layout, color: 'bg-indigo-50 text-indigo-500', growth: 12 },
-  { label: 'Taux de Conversion', value: '28.5%', icon: Zap, color: 'bg-miwa-rivera/5 text-miwa-rivera', growth: 5 },
-  { label: 'Notes Client', value: '4.8/5', icon: Star, color: 'bg-orange-50 text-orange-400', growth: 1 },
-  { label: 'Charge CPU', value: '14%', icon: Cpu, color: 'bg-miwa-emerald/10 text-miwa-emerald', growth: -2 }
-];
+const metrics = ref([
+  { label: 'Total Itinéraires', value: '...', icon: Layout },
+  { label: 'Taux Conciergerie', value: '28.5%', icon: Zap },
+  { label: 'Notes Globales', value: '4.8/5', icon: Star },
+  { label: 'Charge Moteur', value: '14%', icon: Cpu }
+]);
 
-const itineraries = [
-  { id: 1, title: 'Bénin Mythique', location: 'Ouidah - Abomey', category: 'CULTURE', duration: 7, rating: 4.9, generationCount: 245 },
-  { id: 2, title: 'Évasion Lagunaire', location: 'Grand-Popo', category: 'DÉTENTE', duration: 4, rating: 4.7, generationCount: 189 },
-  { id: 3, title: 'Expédition Pendjari', location: 'Tanguieta', category: 'SAFARI', duration: 5, rating: 4.8, generationCount: 156 }
-];
+const itineraries = ref([]);
+const loading = ref(true);
 
 const logs = [
-  { id: 1, topic: 'Requête Ouidah (Vaudou)', success: true, time: '2 MIN AGO' },
-  { id: 2, topic: 'Requête Nature (Pendjari)', success: true, time: '8 MIN AGO' },
-  { id: 3, topic: 'Cache Purge Complete', success: true, time: '15 MIN AGO' },
-  { id: 4, topic: 'Indexation DB MySQL', success: true, time: '45 MIN AGO' }
+  { id: 1, topic: 'Génération Itinéraire Ouidah', success: true, time: 'Il y a 2 min' },
+  { id: 2, topic: 'Optimisation Réservation #42', success: true, time: 'Il y a 8 min' },
+  { id: 3, topic: 'Purge Cache Modèle IA-v4', success: true, time: 'Il y a 15 min' },
+  { id: 5, topic: 'Connexion API Google échouée', success: false, time: 'Il y a 1h' }
 ];
+
+onMounted(async () => {
+  try {
+     const data = await api.get('/admin/itineraries');
+     if (data) {
+        itineraries.value = data;
+        metrics.value[0].value = itineraries.value.length;
+     }
+  } catch (err) {
+     console.error('Erreur Itinéraires', err);
+  } finally {
+     loading.value = false;
+  }
+});
 </script>
+
+<style scoped>
+.glass-premium {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(25px) saturate(150%);
+  -webkit-backdrop-filter: blur(25px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+}
+.font-outfit { font-family: 'Outfit', sans-serif; }
+</style>
