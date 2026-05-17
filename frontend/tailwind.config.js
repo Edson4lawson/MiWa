@@ -16,7 +16,7 @@ export default {
         'miwa-glass-bg': 'rgba(255, 255, 255, 0.7)',
         'miwa-glass-border': 'rgba(255, 255, 255, 0.3)',
       },
-      backdropBlur: {
+      backdropBlur: { 
         'miwa': '10px',
       },
       borderRadius: {

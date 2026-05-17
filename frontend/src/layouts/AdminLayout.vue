@@ -16,7 +16,7 @@
       />
 
       <!-- Page Content -->
-      <main class="flex-1 px-12 pt-10 pb-24 overflow-auto">
+      <main class="flex-1 px-8 pt-8 pb-16 overflow-auto">
         <router-view v-slot="{ Component }">
           <Transition name="page" mode="out-in">
             <component :is="Component" />

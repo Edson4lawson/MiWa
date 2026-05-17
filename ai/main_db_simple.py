@@ -176,8 +176,10 @@ class MiWaDBPlanner:
         # Slots par jour selon l'intensité
         slots_per_day = {"calm": 2, "balanced": 3, "high": 4}.get(intensity, 3)
         
-        # Calculer le nombre total d'activités nécessaires
         total_activities_needed = duration * slots_per_day
+        
+        # Mapping budget vers price_level cible
+        budget_target = {"low": 1, "medium": 2, "high": 3.5}.get(budget, 2)
         
         # Forcer la non-répétition des lieux
         allow_reuse = False
@@ -210,10 +212,14 @@ class MiWaDBPlanner:
                     usage_count = list(used_place_ids).count(place['id'])
                     diversity_bonus = (3 - usage_count) * 10
                     
+                    # NOUVEAU: Facteur de budget (plus proche du budget cible est meilleur)
+                    price_val = float(place.get('price_level', 1))
+                    price_match = max(0, 30 - abs(price_val - budget_target) * 15)
+                    
                     # NOUVEAU: Facteur aléatoire pour éviter la répétition
                     random_factor = random.uniform(0, 15) if not surprise_me else random.uniform(0, 50)
                     
-                    final_score = (proximity_score * 0.4) + (popularity * 10 * 0.4) - distance_penalty + diversity_bonus + random_factor
+                    final_score = (proximity_score * 0.4) + (popularity * 10 * 0.4) - distance_penalty + diversity_bonus + price_match + random_factor
                     
                     if final_score > best_score:
                         best_score = final_score

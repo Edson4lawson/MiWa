@@ -80,7 +80,7 @@
 
           <p class="inspiration-subtitle">Le berceau du Vodun, des royaumes puissants et d’une nature préservée.</p>
 
-          <span class="inspiration-small">Découvrez ce qui rend le Bénin unique au monde.</span>
+          <span class="text-gradient">Découvrez ce qui rend le Bénin unique au monde.</span>
 
         </div>
 
@@ -283,7 +283,6 @@ onMounted(() => {
   margin-bottom: 20px;
 
 }
-
 
 
 .hero-title {

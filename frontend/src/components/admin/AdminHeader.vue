@@ -1,61 +1,66 @@
 <template>
-  <header class="h-16 bg-[var(--surface-sidebar)] border-b border-[var(--border-default)] px-8 flex items-center justify-between sticky top-0 z-40">
-    <!-- Left: Search -->
-    <div class="flex-1 max-w-md">
-      <button
-        @click="$emit('open-search')"
-        class="w-full flex items-center gap-3 bg-[var(--surface-base)] border border-[var(--border-default)] rounded-lg px-4 py-2.5 text-sm text-[var(--neutral-500)] hover:border-[var(--border-hover)] transition-colors cursor-pointer"
-      >
-        <Search :size="16" class="shrink-0" />
-        <span class="flex-1 text-left">Rechercher...</span>
-        <kbd class="hidden sm:inline-flex items-center gap-0.5 text-[11px] text-[var(--neutral-600)] bg-[var(--surface-overlay)] px-1.5 py-0.5 rounded border border-[var(--border-default)]">⌘K</kbd>
-      </button>
+  <header class="topbar">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <span class="bc-home">Admin</span>
+      <ChevronRight :size="13" class="bc-sep"/>
+      <span class="bc-current">{{ pageTitle }}</span>
     </div>
 
-    <!-- Right: Actions -->
-    <div class="flex items-center gap-4">
+    <!-- Right section -->
+    <div class="topbar-right">
+      <!-- Search trigger -->
+      <button @click="$emit('open-search')" class="search-trigger">
+        <Search :size="15" class="search-icon"/>
+        <span>Rechercher...</span>
+        <kbd>⌘K</kbd>
+      </button>
+
       <!-- System Status -->
-      <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--success-light)] border border-[var(--success-border)]">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--success)] opacity-60"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--success)]"></span>
-        </span>
-        <span class="text-[12px] font-medium text-[var(--success)]">En ligne</span>
+      <div class="status-badge">
+        <span class="status-dot"/>
+        <span>En ligne</span>
       </div>
 
       <!-- Notifications -->
-      <button
-        @click="$emit('open-notifications')"
-        class="relative p-2.5 rounded-lg hover:bg-[rgba(255,255,255,0.06)] text-[var(--neutral-400)] hover:text-[var(--neutral-200)] transition-colors"
-      >
-        <Bell :size="18" />
-        <span v-if="hasNotifications" class="absolute top-2 right-2 w-2 h-2 bg-[var(--miwa-500)] rounded-full border-2 border-[var(--surface-sidebar)]" />
+      <button @click="$emit('open-notifications')" class="action-btn notif-btn">
+        <Bell :size="17"/>
+        <span v-if="hasNotifications" class="notif-dot"/>
       </button>
 
-      <!-- Separator -->
-      <div class="h-6 w-px bg-[var(--border-default)]" />
+      <!-- Divider -->
+      <div class="divider"/>
 
       <!-- Logout -->
-      <button
-        @click="logout"
-        class="p-2.5 rounded-lg hover:bg-[var(--error-light)] text-[var(--neutral-400)] hover:text-[var(--error)] transition-colors"
-        title="Déconnexion"
-      >
-        <LogOut :size="18" />
+      <button @click="logout" class="action-btn logout-btn" title="Déconnexion">
+        <LogOut :size="16"/>
       </button>
     </div>
   </header>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { Search, Bell, LogOut } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { Search, Bell, LogOut, ChevronRight } from 'lucide-vue-next';
 
-defineEmits(['open-search', 'open-notifications']);
+defineEmits(['open-search','open-notifications']);
 
+const route = useRoute();
 const router = useRouter();
-const hasNotifications = ref(true);
+const hasNotifications = true;
+
+const pageTitle = computed(() => {
+  const p = route.path;
+  if (p.includes('/dashboard')) return 'Tableau de bord';
+  if (p.includes('/itineraries')) return 'Itinéraires IA';
+  if (p.includes('/users')) return 'Membres';
+  if (p.includes('/reservations')) return 'Réservations';
+  if (p.includes('/reviews')) return 'Avis';
+  if (p.includes('/analytics')) return 'Analytiques';
+  if (p.includes('/settings')) return 'Paramètres';
+  return 'Admin';
+});
 
 const logout = () => {
   localStorage.removeItem('admin_token');
@@ -63,3 +68,123 @@ const logout = () => {
   router.push('/admin/login');
 };
 </script>
+
+<style scoped>
+.topbar {
+  height: 60px;
+  background: var(--surface-sidebar);
+  border-bottom: 1px solid var(--border-default);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-shrink: 0;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bc-home {
+  font-size: 13px;
+  color: var(--neutral-600);
+  font-weight: 500;
+}
+.bc-sep { color: var(--neutral-700); }
+.bc-current {
+  font-size: 13px;
+  color: var(--neutral-300);
+  font-weight: 600;
+}
+
+/* Right */
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Search trigger */
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--surface-base);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  color: var(--neutral-600);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--transition-default);
+  min-width: 200px;
+}
+.search-trigger:hover {
+  border-color: var(--border-hover);
+  color: var(--neutral-400);
+}
+.search-icon { flex-shrink: 0; }
+.search-trigger span { flex: 1; text-align: left; }
+.search-trigger kbd {
+  font-size: 10px;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--neutral-600);
+}
+
+/* Status */
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--success-light);
+  border: 1px solid var(--success-border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success);
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px rgba(16,185,129,.6);
+  animation: pulse-dot 2s infinite;
+}
+
+/* Action buttons */
+.action-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 1px solid var(--border-default);
+  color: var(--neutral-500);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-default);
+  position: relative;
+}
+.action-btn:hover { background: rgba(255,255,255,.06); color: var(--neutral-200); border-color: var(--border-hover); }
+.notif-dot {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--miwa-500);
+  border: 2px solid var(--surface-sidebar);
+}
+.logout-btn:hover { background: var(--error-light); border-color: var(--error-border); color: var(--error); }
+.divider { width: 1px; height: 24px; background: var(--border-default); }
+
+@keyframes pulse-dot { 0%,100%{opacity:1}50%{opacity:.5} }
+</style>

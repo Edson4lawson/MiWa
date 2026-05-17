@@ -1,62 +1,48 @@
-# Diagnostic Complet - Projet MiWa
+# Diagnostic Complet - Projet MiWa (Mise à jour)
 
-## 📍 Où en êtes-vous actuellement ? (L'état des lieux)
+## 📍 État d'avancement Global : 62.5%
 
-Votre projet est très bien structuré en trois grands pôles et a franchi des étapes critiques :
+Votre projet est bien avancé et structuré en trois pôles principaux. L'intégration finale reste l'étape majeure à accomplir.
 
-1. **Frontend (Vue 3 / Vite) - ✅ Quasiment terminé (Phase 1 accomplie)**
-   - L'interface utilisateur est achevée avec un design haut de gamme (Glassmorphism, Vert Rivera, Violet).
-   - Vos 4 pages principales (Accueil, Destination, Experience, À propos) sont fonctionnelles et esthétiques.
-   - Les animations complexes (GSAP, AOS) et les éléments 3D (Globe Three.js, Map Three.js) sont implémentés.
-   - Le système de drag & drop des jours pour la planification (Vuedraggable) est en place.
-   - *Statut réel* : À ce stade, la page *Experience* simule encore le comportement de l'IA (données **mockées** ou en dur).
+### 1. Frontend (Vue 3 / Vite) - ✅ Quasiment terminé (85%)
+- Le design premium (Glassmorphism, couleurs dynamiques) est achevé.
+- Les pages principales (Accueil, Destination, Experience, À propos) et le Dashboard Admin Premium sont fonctionnels et esthétiques.
+- Les animations complexes (GSAP, AOS) et les éléments 3D (Globe Three.js, Map Three.js) sont implémentés.
+- Le système de drag & drop pour la planification (Vuedraggable) est en place.
+- *Status* : En attente de la connexion finale avec le vrai backend (utilise encore des données mockées).
 
-2. **Backend (Laravel - PHP) - 🚧 En cours (Phase 2 avancée)**
-   - Vous avez récemment réussi la migration importante de la base de données (SQLite vers MySQL).
-   - Des scripts de restauration et d'importation de lieux (`import_places.php`, etc.) traduisent que le modèle de données est désormais solide et prêt pour la vraie Data.
-   - Votre backend tourne bien (port 8003) mais n'est pas encore le pont parfait attendu pour le frontend.
+### 2. Backend (Laravel - PHP) - 🚧 En cours (60%)
+- La migration de la base de données vers MySQL est réussie.
+- Le modèle de données est solide et prêt à gérer les vraies données.
+- Une erreur mineure sur le `GROUP BY` existe dans certaines requêtes (liée à `sql_mode=only_full_group_by`).
+- *Status* : API en cours de construction, manque l'authentification sécurisée et la finalisation des routes complètes.
 
-3. **IA de Planification (Python / FastAPI) - 🚧 En cours**
-   - Votre serveur IA tourne de façon autonome (port 8005 via `main_db_simple.py`).
-   - La logique d'itinéraire IA a été travaillée et raffinée pour puiser dans la vraie base de données MySQL.
+### 3. IA de Planification (Python / FastAPI) - 🚧 En cours avancé (75%)
+- Le serveur IA autonome fonctionne correctement.
+- La logique d'itinéraire IA a été raffinée et utilise la vraie base de données.
+- La diversité géographique et logique a été améliorée.
 
----
-
-## 🗑️ Ce que vous pouvez EFFACER
-
-Dans le cycle de développement récent (restauration de la DB et réglages divers), vous avez accumulé certains fichiers de "debug" à la racine de votre dossier `backend`. Voici ceux que vous pouvez supprimer ou regrouper dans un dossier `backend/scripts_admin/` :
-- Fichiers PHP : `restore_full.php`, `restore_db.php`, `fix_enum.php`, `fix_import.php`, `clean_db.php`, `check_places.php`, `db_status.php`, `export_places.php`, `list_dbs.php`.
-- Les fichiers de logs à la racine : `install_log.txt`, `install_log2.txt`, `install_log3.txt`, `restore_output.txt`.
-- Le script `test_ai.py` dans le dossier Laravel (il semble appartenir au dossier `ai/`).
+### 4. Intégration - 🔌 À câbler (30%)
+- Priorité absolue : Relier le frontend, le backend et l'IA.
 
 ---
 
-## 🔄 Ce que vous devez MODIFIER
-
-1. **La Simulation de l'IA dans le Frontend (`Experience.vue`)**
-   - Actuellement, quand on remplit les 5 questions du flow, c'est un résultat fictif qui s'affiche. Il faut modifier la fonction `generateTrip()` pour appeler l'API Laravel (voir les instructions dans `BACKEND_INTEGRATION.md`).
-2. **Images et Contenus Visuels Fictifs**
-   - Remplacez les liens des images Unsplash (dans `BeninGallery.vue`, `CarrouselSwiper.vue`, etc.) par vos propres photos et vidéos professionnelles du Bénin.
-3. **CORS (Partage des ressources entre origines multiples)**
-   - Assurez-vous que les politiques CORS dans `backend/config/cors.php` autorisent le frontend (`http://localhost:5173`) à communiquer avec Laravel, pour éviter d’être bloqué pendant vos tests locaux.
+## 🗑️ Nettoyage Effectué
+Les scripts de test et de log devenus inutiles (fichiers de log d'installation, anciens scripts Python de monitoring à la racine) ont été supprimés pour rendre le dossier de projet plus propre. Les scripts d'administration de la base de données pourront être déplacés dans un dossier dédié (`backend/scripts_admin/`).
 
 ---
 
-## ➕ Ce que vous devez AJOUTER (Tâches Prioritaires et Futures)
+## 🚀 Prochaines Étapes (Priorités)
 
-1. **Intégration Plénière ('Le Câblage' - Priorité Absolue)**
-   - Relier définitivement le frontend, le backend (Laravel) et l'IA (Python) avec les routes de génération : `/api/generate-trip`.
-   - Créer et tester les routes CRUD restantes telles que `/api/save-trip` (sauvegarder l'itinéraire).
+1. **Intégration Plénière ('Le Câblage')**
+   - Connecter définitivement le frontend, le backend (Laravel) et l'IA (Python) avec la route `/api/generate-trip`.
+   - Gérer le CORS dans Laravel pour le frontend.
 
-2. **Système de Connexion et Profil (Authentification & Social OAuth)**
-   - Il faut une notion d'utilisateur connecté (se connecter/s'inscrire) afin de rattacher une sauvegarde de voyage à une personne (`User ID` en base de données).
-   - **NOUVEAU** : Câbler une connexion sociale OAuth (Google/Facebook) pour fluidifier drastiquement l'enregistrement des utilisateurs.
+2. **Système de Connexion et d'Authentification**
+   - Implémenter la connexion (classique et/ou OAuth Google/Facebook).
 
-3. **Génération Moteur PDF**
-   - Implémenter la création du document imprimable (route `/api/export-pdf`) via l'extension Laravel DOMPDF (ou une solution équivalente) pour que les clients aient leur carnet de voyage en document physique ou consultable hors ligne.
+3. **Correction de l'erreur SQL**
+   - Corriger l'erreur `only_full_group_by` dans les requêtes de statistiques (ex. `import_places.php`, etc.).
 
-4. **Amélioration Tactique de l'IA** 
-   - Finir l'affinage géographique : veiller à ce que l'IA ne répète pas les lieux d'un jour à l'autre, et calcule la proximité entre les activités et l'hébergement afin de minimiser le temps de trajet en journée.
-
-5. **Dashboard Administrateur Premium**
-   - Mettre en place un espace protégé (RBAC/Middleware) avec un design UX ultra-premium pour gérer les lieux, utilisateurs, et monitorer les KPIs.
+4. **Génération PDF**
+   - Mettre en place l'export PDF du carnet de voyage.
