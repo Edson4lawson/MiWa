@@ -88,6 +88,11 @@
           <div class="itinerary-section" data-aos="fade-right">
             <h2 class="section-title">📋 Itinéraire jour par jour</h2>
 
+            <!-- Carte interactive Leaflet -->
+            <div class="map-wrapper" style="margin-bottom: 24px;">
+              <MapLeaflet :days="tripStore.days" :active-day="activeDay" />
+            </div>
+
             <div v-for="day in tripStore.days" :key="day.day" class="day-card">
               <div class="day-header" @click="toggleDay(day.day)">
                 <div class="day-info">
@@ -242,9 +247,13 @@ import { useRouter } from 'vue-router';
 import { useTripStore } from '../store/tripStore';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import MapLeaflet from '../components/MapLeaflet.vue';
 
 const router = useRouter();
 const tripStore = useTripStore();
+
+// Jour actif sur la carte
+const activeDay = ref(1);
 
 // Jours ouverts dans l'accordéon (tous ouverts par défaut)
 const expandedDays = ref([]);
@@ -253,6 +262,7 @@ const toggleDay = (dayNum) => {
   const idx = expandedDays.value.indexOf(dayNum);
   if (idx > -1) expandedDays.value.splice(idx, 1);
   else expandedDays.value.push(dayNum);
+  activeDay.value = dayNum;
 };
 
 const formatTime = (minutes) => {

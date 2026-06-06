@@ -22,7 +22,7 @@ module.exports = {
     {
       name: 'miwa-ai-core',
       script: '.venv/Scripts/python.exe',
-      args: 'ai/main_db_simple.py',
+      args: 'ai/server.py',
       cwd: '.',
       interpreter: 'none',
       watch: ['ai']

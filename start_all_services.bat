@@ -41,7 +41,7 @@ if errorlevel 1 (
 echo [INFO] Verification des dependances Python...
 ..\.venv\Scripts\pip.exe install -r requirements.txt >nul 2>&1
 
-start "MiWa AI Server" cmd /k "cd /d %~dp0ai && echo [AI] Lancement sur le port %AI_PORT%... && ..\.venv\Scripts\python.exe main_db_simple.py"
+start "MiWa AI Server" cmd /k "cd /d %~dp0ai && echo [AI] Lancement sur le port %AI_PORT%... && ..\.venv\Scripts\python.exe server.py"
 
 :: Attente du demarrage de l'IA
 echo [INFO] Attente du demarrage (5s)...
