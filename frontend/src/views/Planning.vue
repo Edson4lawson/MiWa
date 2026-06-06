@@ -643,7 +643,7 @@ onMounted(() => {
   box-shadow: 0 6px 20px rgba(217,131,36,0.35);
 }
 .btn-primary:hover { transform: translateY(-2px); background: var(--miwa-rivera-dark); }
-.btn-primary.full { width: 100%; margin-bottom: 10px; }
+.btn-primary.full { width:15rem; height: 70px; margin-bottom: 10px; }
 .btn-primary-sm {
   padding: 10px 20px;
   background: var(--miwa-rivera);
